@@ -1,0 +1,277 @@
+﻿Gmail Offline v61
+Program vznikl na zadání Michala Opletala; veškerý kód vytvořila AI Claude od společnosti Anthropic.
+Volně šiřitelný pod licencí MIT (soubor LICENSE), bez záruky.
+
+INSTALACE
+1. Dvakrát klikněte na Instalovat.bat
+2. Počkejte na zelený nápis HOTOVO a stiskněte Enter.
+
+Program se nainstaluje do složky %LOCALAPPDATA%\Programs\Gmail Offline,
+vytvoří ikonu na ploše a v nabídce Start a objeví se v Nastavení -> Aplikace
+(odtud ho lze odinstalovat).
+
+Pošta, filtry a nastavení jsou v %APPDATA%\GmailOffline a při aktualizaci
+ani odinstalaci se nemažou.
+
+FILTRY
+Filtry se spravují jen v Gmailu (Nastavení -> Filtry a blokované adresy).
+Gmail je provádí sám na serveru, program zobrazí už roztříděnou poštu.
+
+MAZÁNÍ
+Pravé tlačítko myši na zprávě -> Smazat.
+Delete nebo tlačítko Smazat = přesun do koše v Gmailu. Ve složce Koš = trvalé smazání.
+Více zpráv vyberete s Ctrl nebo Shift.
+
+PODPISY A ODESÍLATELÉ
+Složka -> Všechny složky – podpisy a odesílatelé. Vyberte více složek (Ctrl/Shift
+nebo "Vybrat všechny složky"), napište podpis, zvolte odesílatele a Uložit.
+Pak klikněte na jednotlivou složku a upravte jen ji.
+
+POŘADÍ SLOŽEK
+Pravé tlačítko na složce -> Posunout nahoru / dolů, nebo Alt+šipky,
+nebo přetažení myší (v rámci stejné úrovně). Složky smazané v Gmailu
+zmizí z programu při další synchronizaci (F2).
+
+POLOHA OKNA
+Okno si pamatuje polohu, velikost a rozložení (i na druhém monitoru).
+Zobrazit -> Zamknout polohu okna = vždy se otevře na zapamatovaném místě.
+
+PŘESUN ZPRÁV
+Zprávu (nebo více označených) přetáhněte myší na složku vlevo = přesun.
+S klávesou Ctrl = kopie (zpráva zůstane i v původní složce).
+
+KONCEPTY
+Dvojklik na koncept = otevřít, nahoře tlačítko 📤 Odeslat (nebo Ctrl+Enter).
+Pravé tlačítko na konceptu -> Odeslat koncept hned.
+Koncepty se kontrolují každou minutu a hned po kliknutí na složku Koncepty.
+Interval změníte v Nastavení (Kontrola Konceptů, 0 = vypnuto).
+
+ZÁLOHA A PŘECHOD NA NOVÝ POČÍTAČ
+Nástroje -> Zálohovat nastavení / Zálohovat vše včetně pošty / Obnovit ze zálohy.
+Program jednou denně sám uloží zálohu nastavení do G:\Můj disk\01_Offline_Gmail\Zalohy
+(posledních 10 záloh). Na novém počítači: nainstalovat, spustit a na otázku
+"Máte zálohu…?" odpovědět Ano. Záloha obsahuje i heslo pro aplikace – nesdílejte ji.
+
+ODKAZY
+Odkazy ve zprávě jsou modré – kliknutím se otevřou v prohlížeči.
+Pravé tlačítko na odkazu = Kopírovat odkaz.
+
+PODPISY (v26)
+Účet -> Podpisy: seznam pojmenovaných podpisů (Nový, Uložit, Smazat).
+Účet -> Odesílatelé: ke každé adrese vyberte její podpis – při změně Od: se podpis přepne sám.
+V každé zprávě i konceptu vyberete podpis v poli Podpis: jedním kliknutím.
+
+OBRÁZKY VE ZPRÁVĚ (v26)
+Udělejte výstřižek (Win+Shift+S), klikněte do textu zprávy a stiskněte Ctrl+V.
+Obrázek ze souboru: tlačítko "Vložit obrázek…". Příjemce uvidí obrázky přímo v textu e-mailu.
+
+ODKAZY NA E-MAIL V PROHLÍŽEČI (mailto:)
+Po instalaci se otevře Nastavení Windows – u MAILTO vyberte "Gmail Offline".
+V Chrome: chrome://settings/handlers – pokud tam je Gmail jako obslužná rutina pro e-mail, odeberte ji.
+
+NOVÁ POŠTA (v26)
+Počet nepřečtených se ukazuje červeně na ikoně programu na hlavním panelu a na ikoně u hodin.
+Při nové poště se zobrazí oznámení Windows a tlačítko programu zabliká.
+Zobrazit -> Spouštět po přihlášení do Windows / Při zavření jen skrýt k hodinám / Oznámení o nové poště.
+
+PŘIPOMÍNKY / BUDÍK (v26)
+Tlačítko "Připomenout" na liště, pravé tlačítko u zprávy nebo "⏰ Připomenout…" v rozepsané zprávě.
+Ve zvolený čas se ozve budík a ukáže se okno nad všemi okny (Hotovo / Odložit / Otevřít zprávu).
+Seznam: Nástroje -> Seznam připomínek. Program musí běžet (doporučeno: Zobrazit -> Spouštět po přihlášení).
+
+SYNCHRONIZACE (v26)
+Pošta se stáhne při každém návratu do okna programu a automaticky každé 3 minuty
+(změníte v Nastavení – Automatická synchronizace).
+
+HLAVIČKY (v26)
+Stahují se jen hlavičky zpráv, celá zpráva až po kliknutí (pak zůstane i offline).
+Přepnete v Nastavení – "Stahovat jen hlavičky".
+
+ČTENÍ ZPRÁV (v26)
+Dvojklik nebo Enter na zprávě = otevřít v novém okně.
+"🌐 Zobrazit v prohlížeči" = HTML zpráva přesně jako v Gmailu (i s obrázky).
+
+ADRESY (v26)
+V polích Komu / Kopie / Skrytá kopie napište 2 písmena jména nebo adresy – program nabídne známé adresy.
+Výběr šipkami a Enter (nebo Tab), případně kliknutím.
+
+PŘEKLAD (v26)
+U cizojazyčné zprávy tlačítko "Přeložit do češtiny". S klíčem Mistral (Nastavení) se přeloží přímo
+v programu, volitelně automaticky; bez klíče se otevře Google Překladač.
+
+NOVÉ VE v27 – OBARVENÍ NADŘAZENÝCH SLOŽEK
+Když je nepřečtená zpráva v podsložce (např. Klienti -> Mo & M), nadřazená
+složka (Klienti) se zobrazí tučně modře. Poznáte tak novou poštu i u sbalené
+složky. Po přečtení zpráv modrá barva zmizí.
+
+NOVÉ VE v28 – AUTOMATICKÉ MAZÁNÍ STARÝCH ZPRÁV
+Pravým tlačítkem na složku -> „Podpis, odesílatel a mazání složky…“
+(nebo nabídka -> „Všechny složky – podpisy, odesílatelé a mazání…“).
+Do pole „Automaticky mazat zprávy starší než … měsíců“ napište např. 24 a Uložte.
+Pro více složek najednou: „Vybrat všechny složky“ (nebo Ctrl/Shift + klik).
+Při synchronizaci (nejvýš jednou denně) se v Gmailu staré zprávy přesunou do Koše,
+kde je Gmail po 30 dnech smaže natrvalo. Zprávy s hvězdičkou se nemažou.
+Koš, Spam a Všechny zprávy se tímto nastavením nemažou.
+(v29) Mazání i podpisy jdou uložit i během synchronizace – program chvíli počká.
+Po uložení se nahoře v okně ukáže „Uloženo ✔“. Případná chyba se zobrazí v okně.
+(v30) Tlačítko „Uložit mazání“ u pole s měsíci ukládá JEN mazání – podpisy
+a odesílatelé složek zůstanou. Dolní „Uložit“ u více vybraných složek ukládá
+jen podpis a odesílatele.
+
+NOVÉ VE v31 – TISK ZPRÁV
+Vyberte zprávu (nebo více zpráv s Ctrl/Shift) a klikněte na „Tisk“ v liště,
+stiskněte Ctrl+P, nebo pravým tlačítkem -> „Vytisknout…“. Zpráva se otevře
+v prohlížeči a hned se ukáže okno tisku (tiskárna, počet kopií, uložit jako PDF).
+Více zpráv se tiskne najednou, každá na novou stránku. Je-li zobrazený překlad,
+vytiskne se překlad. Tlačítko Tisk je i v okně otevřené zprávy.
+
+NOVÉ VE v32 – NÁPADY Z PROGRAMU MERU
+• Nerušit: Zobrazit -> 🔕 Nerušit -> na 30 min … do zítřka / dokud nevypnu.
+  Pošta se stahuje dál, jen bez bliknutí, bubliny a zvuku. Vpravo dole je vidět
+  „🔕 Nerušit do …“ – kliknutím ho vypnete. Připomínky (budík) zvoní i tak.
+• Časy upozornění: Účet -> Nastavení účtu -> „Upozorňovat jen v těchto dnech
+  a hodinách“ (např. Po–Pá 7:00–19:00).
+• Zvuk při nové poště: tamtéž, „Při nové poště přehrát zvuk“.
+• Barvy složek: pravým tlačítkem na složku -> 🎨 Barva složky…
+• Ochrana odkazů: po kliknutí na odkaz ve zprávě se ukáže skutečná doména
+  a celá adresa. „Otevřít a … důvěřovat“ = příště se už neptá.
+  Vypnout / upravit domény lze v Nastavení účtu.
+
+NOVÉ VE v33 – STAŽENÍ SLOŽKY KLIKNUTÍM
+Stačí kliknout na složku: program ji hned stáhne (nové zprávy i stav
+přečtení), i když se dosud nestahovala – od té chvíle se stahuje pravidelně.
+Probíhá-li zrovna synchronizace, složka se stáhne hned po ní.
+Stejnou složku program znovu stáhne nejdřív po minutě.
+Automatické mazání starých zpráv běží až po stažení nové pošty a najednou
+smaže nejvýš 1000 zpráv (zbytek při dalších synchronizacích), aby nebrzdilo.
+
+NOVÉ VE v34
+Když Gmail odmítne heslo pro aplikace (např. po změně hesla k účtu), program
+jednou ukáže okno s návodem a nabídne otevřít stránku s hesly a Nastavení.
+
+NOVÉ VE v35
+Našeptávač adres (Komu/Kopie/Skrytá kopie): adresu vložíte kliknutím myší
+na nabídnutý řádek, nebo šipkami a Enter/Tab.
+(v36) Jména s diakritikou se po výběru z našeptávače zobrazí čitelně,
+např. Jana Nováková <jana@example.cz>.
+
+NOVÉ VE v37 – NOVÝ VZHLED A RYCHLÉ OVLÁDÁNÍ (nápady z Velo, Aerion, Skim, Mailboat)
+• Vzhled: Účet -> Nastavení účtu -> „Vzhled a soukromí“: Světlý/Tmavý motiv,
+  barva (modrá, zelená, fialová…), hustota seznamu (Kompaktní/Normální/Vzdušná).
+• Seznam zpráv: střídavé řádky, u odesílatele jen jméno, data „10:12“, „včera“,
+  „po 09:00“, „18. 11.“. Nahoře nad zprávou přehledná hlavička (předmět, od, datum).
+• Ověřovací kód ve zprávě (např. „kód 482913“) -> tlačítko „Kopírovat kód“.
+• Zprávy v prohlížeči: obrázky z internetu a sledovací pixely jsou skryté
+  (tlačítko „Zobrazit obrázky“). Z odkazů se odstraní sledovací části (utm_…).
+• Klávesy v seznamu zpráv: J/K další/předchozí, O otevřít, C nová, R odpovědět,
+  A všem, F přeposlat, # smazat, U přečtené/nepřečtené, S praporek, P tisk,
+  / hledat, ? přehled zkratek. Ctrl+K = paleta příkazů (napište např. „paddle“
+  a Enter přejde do složky).
+• Rychlost: hledání se spustí až po dopsání, svižnější databáze.
+
+NOVÉ VE v38 – KOPÍROVÁNÍ ADRES Z HLAVIČKY ZPRÁVY
+Adresy u Od, Komu a Kopie jdou označit myší a zkopírovat (Ctrl+C).
+Dvojklik na adresu = zkopíruje celou adresu.
+Pravé tlačítko = Kopírovat adresu / Nová zpráva pro adresu / Kopírovat všechny.
+Funguje i v okně zprávy otevřené zvlášť.
+
+NOVÉ VE v39 – UKLÁDÁNÍ VÍCE PŘÍLOH NAJEDNOU
+Tlačítko „💾 Uložit přílohy…“ (u zprávy, v okně zprávy, pravým tlačítkem na zprávu)
+otevře okno se seznamem všech příloh:
+• všechny jsou zaškrtnuté – uloží se najednou do jedné složky,
+• „Vybrat složku…“ – kam (program si pamatuje poslední složku, jinak Stažené soubory),
+• „Vytvořit novou podsložku“ – předvyplněno datum a předmět zprávy,
+• „Otevřít“ u přílohy – otevře jen tu jednu,
+• po uložení se složka sama otevře.
+(v40) Tlačítko „💾 Uložit přílohy…“ je vždy vidět vlevo nad zprávou – dlouhý seznam
+příloh ho už neodsune mimo okno.
+(v41) Okno Přílohy se velikostí přizpůsobí obrazovce, tlačítko „Uložit vybrané“
+je vždy vidět dole.
+
+NOVÉ VE v42 – FAKTURY SAMY NA GOOGLE DISK
+• Když přijde zpráva s fakturou (faktura, invoice, receipt, daňový doklad,
+  účtenka, dobropis, vyúčtování, proforma…) a přílohou PDF/ISDOC/XML/ZIP,
+  program přílohu sám uloží do  G:\Můj disk\Faktury\RRRR-MM\
+  jako např. „2026-11-21 Wedos - faktura.pdf“. Google Disk ji nahraje do cloudu.
+• Ve seznamu zpráv má taková zpráva ikonu 🧾 místo 📎.
+• Ručně: pravým tlačítkem na zprávu -> „🧾 Uložit jako fakturu na Google Disk“.
+• Složka: Nástroje -> „🧾 Otevřít složku s fakturami“.
+• Zapnout/vypnout a změnit složku: Účet -> Nastavení účtu -> „Faktury“.
+• Nastavení účtu se nově dá posouvat, když se celé nevejde na obrazovku.
+
+NOVÉ VE v43
+• Předmět nad zprávou jde označit myší a zkopírovat (Ctrl+C, nebo pravé tlačítko).
+• Pravým tlačítkem na zprávu v seznamu: „Kopírovat předmět“, „Kopírovat adresu odesílatele“.
+• Posuvníky jsou širší a tmavší, při najetí myší se zbarví.
+
+NOVÉ VE v44
+V Nastavení účtu je u řádku „Heslo pro aplikace“ tlačítko „❓ Jak vytvořit heslo“
+s návodem krok za krokem a tlačítkem pro otevření stránky s hesly v Google účtu.
+
+NOVÉ VE v45 – ODESLÁNÍ SOUBORU E-MAILEM Z PRŮZKUMNÍKA
+• Pravým tlačítkem na soubor nebo složku -> „Zobrazit další možnosti“ ->
+  „Odeslat e-mailem (Gmail Offline)“. Otevře se nová zpráva se souborem v příloze,
+  stačí doplnit adresu a Odeslat. Složka se přiloží jako ZIP.
+• Více souborů najednou: označte je, pravé tlačítko -> „Zobrazit další možnosti“ ->
+  „Odeslat do“ -> „Gmail Offline“ – všechny budou v jedné zprávě.
+
+(v46) Tlačítko „🌐 Přeložit do češtiny“ je u každé stažené zprávy; u cizojazyčné je barevné.
+
+(v47) Složka, pod kterou je nepřečtená zpráva v podsložce, je podbarvená, tučná,
+má před názvem ● a ve sloupci Ne počet, např. „+1“.
+
+NOVÉ VE v48 – VÝCHOZÍ ODESÍLATEL
+• Účet -> Nastavení účtu -> „Výchozí odesílatel“: vyberte adresu, ze které má
+  pošta normálně odcházet. V nové zprávě je vždy první a předvybraná v poli Od.
+• Když je v poli Od jiná adresa (např. podle složky nebo u odpovědi), vedle se
+  oranžově ukáže „⚠ Jiný než výchozí odesílatel!“.
+• Na novém počítači program nabídne jako odesílatele adresu účtu z Nastavení.
+
+NOVÉ VE v49
+• Do textu zprávy jde vložit text odkudkoli (Poznámkový blok, Word, web):
+  Ctrl+V nebo pravým tlačítkem -> Vložit. Pravé tlačítko nabízí i Vyjmout,
+  Kopírovat a Vybrat vše.
+• Odesílatel (pole Od) se vybírá kliknutím na tlačítko s adresou – otevře se nabídka
+  všech odesílatelů (funguje i na levém monitoru). Výchozí je označený „(výchozí)“.
+
+(v50) Tlačítko Odeslat posílá zprávu hned – nečeká, až doběhne stahování pošty.
+Dole se ukáže „Odesláno: 1“. Bez internetu zpráva počká v Odchozí poště.
+
+(v51) Přílohu otevřete jedním kliknutím na tlačítko „📄 název souboru“ nad zprávou
+(vedle „Uložit přílohy…“). Otevře se v programu, který máte pro daný typ souboru.
+
+(v52) Přílohy přetažením myší: soubor (nebo více souborů, i složku) chyťte na ploše
+nebo v Průzkumníku a pusťte do okna nové zprávy – přiloží se. Pustíte-li je do hlavního
+okna programu, otevře se nová zpráva s nimi. Složka se přiloží jako ZIP.
+
+(v53) Přílohy nové zprávy jsou vlevo pod tlačítky, každá na svém řádku s velikostí;
+„Otevřít“ ji ukáže, „✕“ odebere jen tuto jednu.
+
+(v54) Připomínka: klikněte do Data -> kalendář (◀ ▶ měsíc, klik na den, tlačítko Dnes);
+klikněte do Času -> vyberete hodinu a minuty. Kolečko myši nebo šipky ↑↓ posouvají
+datum po dnech a čas po 5 minutách. Přepsat ručně jde dál.
+
+(v55) Oprava: odpověď na adresu se jménem obsahujícím čárku (např. „Pekařová Klára, MUDr.“)
+už nehlásí „Neplatná adresa“ a jméno se při odeslání zachová.
+
+(v56) Pozvánka na schůzku (Google Meet, Teams, příloha .ics): nad zprávou je tlačítko
+„📅 Přidat do kalendáře“ – otevře Google Kalendář s vyplněným názvem, časem a odkazem
+na hovor, stačí kliknout Uložit. Také pravým tlačítkem na zprávu a v okně zprávy.
+
+(v57) Vybrat všechny zprávy: Ctrl+A (nebo pravé tlačítko / Zpráva -> Vybrat všechny zprávy).
+Přesun: pravé tlačítko -> „📂 Přesunout do štítku…“ (nebo klávesa M) -> vyberte složku
+(můžete psát část názvu) -> Přesunout sem. „Kopírovat do štítku…“ zprávu ponechá i v původní složce.
+Přetažení vybraných zpráv myší na složku funguje dál.
+
+(v58) Sloupce: klikněte pravým tlačítkem na záhlaví sloupců (Název/Ne/Celkem nebo
+Odesílatel/Příjemce/Předmět/Přijata) a zaškrtněte, které chcete vidět. Totéž v Zobrazit -> Sloupce.
+Nastavení si program pamatuje. „Zobrazit všechny sloupce“ vrátí vše zpět.
+
+(v59) Nová pošta: program průběžně hlídá Doručenou poštu a novou zprávu stáhne do pár sekund,
+      nečeká na pravidelnou synchronizaci. Složky, ve kterých se nic nezměnilo, se přeskakují.
+
+(v60) Nová pošta ve všech štítcích: program hlídá veškerou poštu Gmailu. U nové zprávy zjistí její
+      štítky a do pár sekund stáhne právě tyto složky (i když ji filtr zařadil mimo Doručenou poštu).
+      V Gmailu musí být složka „Všechny zprávy“ viditelná v IMAP (výchozí stav).
+
+(v61) Veřejná verze: odstraněny osobní adresy, doplněna licence MIT a údaj o původu programu.
