@@ -1,4 +1,4 @@
-﻿Gmail Offline v61
+﻿Gmail Offline v64
 Program vznikl na zadání Michala Opletala; veškerý kód vytvořila AI Claude od společnosti Anthropic.
 Volně šiřitelný pod licencí MIT (soubor LICENSE), bez záruky.
 
@@ -275,3 +275,13 @@ Nastavení si program pamatuje. „Zobrazit všechny sloupce“ vrátí vše zp�
       V Gmailu musí být složka „Všechny zprávy“ viditelná v IMAP (výchozí stav).
 
 (v61) Veřejná verze: odstraněny osobní adresy, doplněna licence MIT a údaj o původu programu.
+
+(v62) Ruční synchronizace (F2, tlačítko Přijmout, Synchronizovat v nabídce) zkontroluje proti Gmailu
+      všechny složky a žádnou nepřeskočí. Zprávy, které filtr v Gmailu přesunul jinam, ze složky zmizí.
+      Starší zprávy složky stáhnete přes pravé tlačítko na složce → Stáhnout všechny zprávy této složky.
+
+(v63) Pojistky synchronizace: kliknutí na složku ji vždy porovná s Gmailem celou; každá složka se celá
+      ověří nejpozději po 10 minutách; chyba v jedné složce nezastaví ostatní a ukáže se dole ve stavovém řádku.
+
+(v64) Oprava: po přesunu zpráv do jiné složky se mohla zastavit synchronizace s hlášením
+      „UID command error: BAD Could not parse command“ (chyba od verze v59).
