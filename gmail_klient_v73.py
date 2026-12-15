@@ -1,6 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-Gmail Offline – e-mailový klient pro jeden účet Gmail (verze v64)
+Gmail Offline – e-mailový klient pro jeden účet Gmail (verze v73)
+v73: volba „Při zavření okna jen sbalit na lištu“ – okno zmizí, ikona na hlavním panelu zůstane a ukazuje počet nepřečtených
+v72: zástupci dalších účtů (barevná ikona, označení pro hlavní panel) se po instalaci nové verze obnoví sami; instalátor zavře i okna dalších účtů
+v71: zástupce dalšího účtu jde připnout na hlavní panel – běžící okno se zobrazí přímo na připnuté ikoně (zástupce nese stejné označení aplikace jako okno)
+v70: další účet má vlastní barevnou ikonu (červená, oranžová, zelená, fialová) – na ploše, v okně i na hlavním panelu
+v69: další účet v samostatném okně – Účet → Další účet v novém okně… (vlastní nastavení, pošta i zástupce na ploše)
+v68: odpověď na přeposlanou poštu odejde z adresy, na kterou zpráva původně přišla (přednost má pole Komu před adresou schránky)
+v67: odeslaná zpráva už nezůstane v Odchozí poště (a neodejde podruhé), když je databáze zrovna zaneprázdněná stahováním; odeslaný koncept se v Gmailu spolehlivě smaže
+v66: hromadná zpráva – příjemce a oslovení lze psát ručně (Přidat příjemce, Upravit, Odebrat; dvojklik na řádek)
+v65: hromadná zpráva – adresy a oslovení z Excelu (xlsx, csv, schránka), jeden text s {osloveni}, každý příjemce dostane vlastní e-mail
 v64: oprava chyby „UID command error: BAD Could not parse command“ – po přesunu zpráv do složky se zastavila synchronizace (chyba od v59)
 v63: pojistky synchronizace – kliknutí na složku ji vždy zkontroluje celou, každá složka se celá ověří nejpozději po 10 minutách, chyba v jedné složce nezastaví ostatní
 v62: ruční Synchronizovat (F2, tlačítko Přijmout) zkontroluje proti Gmailu úplně všechny složky – nic nepřeskakuje; zprávy přesunuté filtrem zmizí hned
@@ -89,10 +98,64 @@ from email.header import decode_header, make_header
 from email.utils import parsedate_to_datetime, formataddr, getaddresses, make_msgid, formatdate, parseaddr
 from email.message import EmailMessage
 
-VERZE = "v64"
+VERZE = "v73"
 ICONS = {"print": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAx0lEQVR4XmNgGOqAEZcHoqKi/pPiuWXLlmE1iwWfIUuXLiXKjujoaJzqmIgygQIwagFBgBLzGm4VJKUcXODGrg64uXAGyHA5DSOCLiIGPLpxDm4J1SLZKO8cVrupYgHMcGyWUMWCc5MgQQujkQFVLMBlOAjgLCpE3mwgJj7h4I1IAFb1Q78sgvsAkjkQGU1EBOLj6dOnY/U6DGRmZoKZoLQPA8gZDScA1QfEAnx1B944IMUHuABBC2BBQC6gWj4gywf4qsJBAwDWFV3Pd9E09QAAAABJRU5ErkJggg==", "alarm": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAF1ElEQVR4XoVWfYxcVRX/nXvfzHvztTud3X5s2S1L2X4ETYvRoKnBUj/QBIIJYf/AFGqIrVT9w9patw12mdAU0Zj9o6nVGkNIMRg3mPgPHwJWI6IhS1ICYittSattt+1OZ3e+33v33mPunZllMBhO8ua+mXd/55zfOb8z9wEAJich7GqNfzpc4J7vH2UfhSXrjIow/5oo3JmS8hEDXisFroaKfrH60LWf4VGQff5hgazzYhHmnT2FO3N+DzamY6sfv3bEYS3w7EThi7lAvmQM0FQMTxAKKcKlii6ueaL0KI9D0jQ0M9x+i+JxCPvb2X2FL2WT8g/M72MH0hZrDoz9aO4xy8A7Gw7+JZukT1dCVkTwwDCeABiI2Oj1F4LypTsA08tkZgcSfT6ETA++mk7Sp6oRx11sQgLacNNE5hbvdDWbFwle31Sw6XlkF4KMNUx/QKmKxvCWIi7YzMtTN+bz9ubW0Rpt+XN8YhLeqhDrWspRW8RGCpxKiGyU1BvptV1ILU0OvJlO0upG5OhL60MQ2BOoRSz2Jjzvk9DxxiiKxwQBQsjLiaR/KjLm90ap/YGHdc0YhgiCGSwJ2qZpoG91NT0zMfDwUJ88Ols1MKa90T4wJJXHkZfmBmIvA+27/CFVHV44D0U+QpEKwdq3PbDO7TLcL8TFBf3MmidKX+uqiM/uG5hMEO0WgrLNmJmkIG5WIPpWcH7TVp1ed4cICisJJBBVStw8P8Pzfz1O8cW3BAV9tl9ICIYk0gaYJi/89ggq844Bd4RxYX/hBpD4nIb4lWrWguyGuzB4zw/JW3IjoFuoVxYcg0wuB3gpcFRB+Y9HUXr5iMmkfVIGByWZXw8fLJ3u+nUDZlXHO5BYdej6xSbLe5OqmspuuNus2HaMvOwAOCyjtlDCAw/tdle9UgZH87D1LHzlAJbePYGoUSUNcf+sLP3bytrNF8AugNP5McRn9i37Ql5G97X85WbpVx+RiBvguAWSnktjoVJzl9UMCa9d9OZl5DdvF/Lm23WeamP9avmEnQ+rEycWx3m8M6ckt3HU4PxntxqZX+WcQzhROfM8D1JKGDuRnYlzNQZh8PM7qRYLZsX3vz2JJIouyGIAw5ObPRj1ceVlyDYUJgS1K/gBIyJkMmkwczuQ3RM34I9sJCwZhTStlaRGh1zZJyGsbi2G3wrfy7GOR42/BIn+FQQdt1vfMWYDpTRarRB/f/0kKBFApjPtPUZDpHIkCsPsk0r7wow52Mdc+LYJ37R7Yn32ZO6ia410Nof939+BarWO7+x6DLu+ewAzr5+EIQF2InXA9qdq99b5tXgr0wxkA0LOirgO3Shzb+3tDikIt2/+DL61cytWDi3Dc8+fwAPbvocjR4+D/Cx0qw5TK1HMItSgi877eEdFGIe4qXi+RSJ5SoZlbp1/w0AGALs+ORbQGklB+Mb2B/H0U1PY94OdGBkZwic2rAMoQHztnOG5MxSLoDTXMu91K9umcktbDCzwrPB8uv7qU4SoCrYKsvzaUdyiGwtYks/h6w9txe+eOYxNt21wo7rwt6dNYOogz3th09R/mk761GVQbP/Xc2X2txWTeldeeVteP/FzTf5y11zbxK5ZmbJS0PUyshkfIrMSjX++yLWZaWrJnFYm/kknaZfZ4iTb02ftYYRM/CCCPp5/5QiV/zRlKMgBqb7OvBuAjSuZTOWAoID6O8/x7G/2qIFsQoaa9qx/vHTKZd85Bd/XYXeip6FP7x3c3p+iY81aFd7YZlXY8k0RjGwkEeTIlSpqcOvqOSy8dlxXZ6blYDZBpSjxy7FDV3Z0T78u4w8E6A3y7t6lX/Z9+WTaVIeaSgCFUVB+xAoOXJ8jnjsD39QRyT6lCHtvOnh1yr0sFMFW7/83QG+Qk7szywrp/ofZxPfpKFwlWPUTMWKWraQfXBJe4qVm0xxe8+Mr/+i8PFjHi86dNha79z/WS9Xel28bHW429FoIkFZ8SUKfu6F4udGb0If5+i+VYsQC+XBSawAAAABJRU5ErkJggg==", "trash": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAADCUlEQVR4XuVVPWhTURQ+5+W+vzTNT2ljSEtBdBAyC04WRHG0IOni0K2OgoM/U9uxg6uri4M0KFYodOhSXVqLJRRcBG0Q1DZI0yRtk7z37r1y7st/mnYouvgt7+T+fN859/wE4C8DO/klgvRX6EObs3NzmEylBo0jHQ8AIAoA6huNgpP/cnR/ZsZrnG0Csc4CoHUKoFSbiBLr31QqFfQqRtYJaDlDip1jkDlTim+8Usl59ujV9rONu+2crQikxMdPFsKl0oF2bJgyaFtYLBbhYjIZHRsf3zYMI+R5HiAiSCHAsoOwv1+4s5nd+hCLhLVCsST0+r24WS3Pz897JIRSkrMopx/MRiO2tcUYiwoh1J56KUTNtq1BBOx4ThKqVKuHgnMiUmclgGQBhhXHmXy+8PR9enExwBrhuE4NtdDA0KVLlyOaRnQ+H90iDilJy9ckPvrNGBtsP0d7v3Z3ofDjQG/wNgVsy0TJubWXz4Nbq0ohZTPRQN53lYPvMsn40BBJEIUEsC2rmVumkgkAgSvJMs/9vpXf+xljTH9pWdagUiHq9jLptH1hCdKVgIVi8WHQGMiCFt4mzkw6LVp+UfjKnwn2aG5yb/re3SFD1ykOJO+EoCeiWDptzgUYhi7eLq9qG+ufrr168WyjvYqaTwRCYHoqo1XYapQSb1kWmIYOHufAPQ+CQVORUSW1bA62bZCAX10oQ+n0YiCf/4xra34VdfRBJjPFJQY4bXDOQdcZ7Ox8h9dLKxC0bfjaZb95twKBgKbO+s0pBXHE46l+jdbVdojqcs1xlIf97NPQ1cm9IGLKgWqMPva5BM6LMyM4L/4Tgca8aSS6gfb1fjjziaiDXddVXXySfRZOFajVHBgdTcDtmxNQPjyGsR77OjiOe6pGa1R0QtB80RmTsVgER4aHFNFQLAI9ds0B0zSF34g0SzvRI5C4EEfXccJLy6saDT91Q/pNpobBiTZohWIZ4iPDPXythfrYHgtDqVB1b3xc32Q02KBvkC144EEikQBjIJSl1Uwmrf4S/wn+AFvXek0zgHEkAAAAAElFTkSuQmCC", "sync": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAADpklEQVR4XsVVW2hcVRRd55x7507mkZlJmjiTTFKLNAZpqYJKwQ9fiMZ8pNJOLVqhCApiERQMbRVDEVE/ahHBfgiCSH9SBJFGEH8Uq/UvbT5isaWpY0IyUZPMJHPncc85W86NmeYxypAoLrhwX3uttfddswf4j8G2yM9AhJssjLbItxUMDXEQGUcNH+mXf2jqPjaW6H5hLHH7sxeifq3hWd3T5jyZMkL3S5cHudN8jJQH5bnfTX5w58B6Psu/MTTE++1HU7GWiDtyIevfisUA5M3JRgtBlRRlMaOIaBu4SDDSRrJt4PRovFLhkVKp+fdvT+4om0pf4DH0dVQ1G53OuaL/nhQ8BVSlBjfN1oHSmgWsWyg7T8GpQp6MQDzE7i4V3GuwwsGQyB0G8HlmmIQvsFDQblu7FQw1hyLREMfgvp1oDtlYLEkIzmohMRHxZ8qARFjg9JczeG9kBrGwBaWVvS0WbNXCweRUcWnFl+/xp+s5HRBMvvNUL6Viln7l40s0MV2g7haLwjZRKACKBEBRB9Rkg4plj6RUpBQR44DUhGiTheNP9KjOhENXZ121IuB3EI/HzUvMshh7bX8Phi9Os+Nnx3HovjQO35+GW9WoeGZkDI7F8OHXv+H8aB6OzRBxhN9ZvgQ8fSbLypqzO7oiLPeXQm3KjAFaAwtFif17Uzh1ZDe+ujyLwU/HUfEU4mELUmkEbI5X+5PgTOOPRQlLMAgOLLgSxYrCnjSHlJXal1vzGY2ImfncksRtyTDOPL8HLREbRz8aw/dX5tCRsDGRc/H2Z1fQtyuAjoSDsumMMXiS8NbBTuxOO/h5yg+Qj7o5Ma7civQFXz+wE8880IVTX1zDyeGrOHF2HLe2h/H+kV6cGEhCafINPfdQG57cm8DckkI4uJz+WkzrwbjSBH8Mj9/Vjp5UBJ98k8WLfTvw4K5WzBYkDtwbx1jWxegNF2/s60ChpCHEWrabUnVgImlGNl+U6GxpwpuHelFVwNzicnzniwpHH2lHVRFKnkZAbFwM/yiwAkNmfnhlj/yxmTQZmA5tiyFgMXiK/IStxxoBIvKLzFFvSRnyZeLlrWwulTn1L03txm1dEzApDdpchx1OntYrXA3DkIcd4ReqVUq+QFfKYuWqjr57fpJzUqDN7FjTNSP+a55he6tj/bI6RcKRi2XJHx75cUJIKRt2vT4vEhLbk62INuOSeXYuA71JssZRG0YmMyyQabzw75HBuYPG+f/6//wv4k+HXYoMHqn/ywAAAABJRU5ErkJggg==", "new": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAEf0lEQVR4XtVVW2xURRj+Zs6cs9tzttvdQi9LuBjJFkxUJAQCEtgQE0UwaoTlwZjIi8Yo+GAJEYUsmOAlhhANQoIJRokE4UkBA1Fbk3JpDFioUqkihNKApS1t6d7PzPzmnLYrlZuX+OCXMzknc/75v//yzQzwfwOlwPfsgfGfxE0ENuL4RpJUioOI/aMBYo2phPCcN30w9anmbVOWjhCVGP8NPCfkOd8av9s2RItlsXC2oOuzkm/3Wb3oF5uPxCoqQ9kDhzv8qYoKAAPex22oh//rYpbNGQ/LxLpdhsHCUpIGoR55+YlPsBCPjitq1nK5K2ssnhmDq4Ci1OD8TnkxMO2yghGnhPGe4YhCOF10dEAQkcDjC1b93OMT9F/T2apqEbTDdqjc5lj9ZBxh28RgTsLgrFSC6+vplYSUhGkHMPDLIaSPfomMLJMVZUr0ZmjVvBXtJxobE8KP8adzXdoymHz76akUqxD6lR0n6fzlazSxUpBjEtkWqNwCORYoNPx2hKLqaIBw7QJlj79KLgUogEHenJmL53q/O5pKgW/tfol8gkgkAqmJCcHY60vq2LK549maT9vYRw2dzAkK5qGgiGkCKypiShML2SY72t7HWvetZLrQz4gksyJxtIbqofranQ0boIEkSlVmDNAa6M9ILJkdw6bl9+HQqStYvbMNBVchYgu4ilBmGXAsYMvXfThxIIUa+T2UEfIdVc/bDMseC5W+rEe6N6qNHolX86tpicm1DrY9Pw2VIRMrPmzFkTNXEYsIXOpN4+Wdnbh4ajceLv8crhgDne/B2JlrYY+fBlXoB0SopI4hmf4JwmDIFoYavHZpHPtPXMGmL86iqa0Cpy4WMWdCGousHcjmHMhcL8LxJKL3L4fKuQAf7fKmBB44Y9AE9A5KLJpejbqYg4+/7cCLCychfuEFXOrqATNMBKJxVD/4BkgqsCHNjMJtle7J0suiLyMxLmrhzWfuQd3AVnS2N0AEysFAqJ2/GaIsAlIKfo3/DsEfjVLQwkTHjwfReXwLLKcGMteDqlnrYI97AKpQwK125agSEZFfFm+MxMJIg5kBFPo60H1sDYQVhpvrQXjyUkTufRZurgAwA9pf622/0SgReCoNmlw7AU6u1qVkNXkmef7bkVVws30QwtCRmimYuGCjHzRZYphAwQkY/kJ1HZNPMCEmWL6oy9/Z38k5KZB/PBK4MJHr74bZugmPTW5BTTSoM67Jd2VWI78/DS67Qdy7W8h/GCN+cYBh0piAuDCciE9gBORgXvKHDjSfN6SUQyqCa2gRVaFzO2eJrrNv/XCmtrB8XiZYVWVv/OzXu77h+RZDI6SAIXtAQEJiUu0YlIdx0pvZm4S+432QmD19pWFH31dKw+TyqzONh5/oBHI32z83Q6kHyeQeA8nrTE6fNvauX+/q+YlF3iEUtGT9wdfat7MG5BPrG0V1WzeNsi8hib3LvHOI+R2/VQb+/IwZM8LBYHA35/rdpqZjDcM+Ri6wv4RbbTT/uK+srJREtMxznkgkxLB6b9TibfA7vKH5BsqxJ+kAAAAASUVORK5CYII=", "reply": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAADZElEQVR4Xu2UX2gcVRTGv3PvnZ3tTPZPN7YmrSWxqEQqiEKfFLEaNCVKnlYFfRARRPBNqA8WQq0PKopUkIIv/kFQGhStLShYaMGH5EENttQWSqNutd1okt1Nsrszc+ceubPJJmmbGDAvgj+4wzAz53znfufMBf5n3QwPCzDThiyA1q37b2kpDQ+LQefh7lyho378u9+SR7kcgOpCenu/BtUqkjXUv505NF61Xps+dWBP04YoexnA3m2hoR8vl+tycHc3ohgIdAxBgCABBq+anhkgAnxX0pVKMxaOl/Zk6ikAXxSPsEwEKjVT37JVpb2s15H1BF4cugWbfQexJjR0tCByrbGxYaQcAVcJfHSyhJNnJuF3uChdrs0tViTszc8XyyYlSb/2ZB/fkBHmpQ/O8B/lkEcmPuRzlR+4sIk5rSJOO/HSUoa35RUbrfnlj0/z+MUpfueZXXFPp8sTfwbxokCyg3w+D22YSBg6+EQf3vu2RI9/uQ8zma/xaf/n8FMKklRimcXaIh3g1NlpvHn0Au7pK+CFgZ3wXEFhzOQKa1qLRCCBGPlUCucmSzgRHUBQ+B5ZswWfnP8M41NjaGoDG2e7oaTB7KU7MXZa4fmBXuy9aytm5jVExEk/ltPqASpQIoevfjmBQz+9gXJ9ChknBxYG3/x+FMdKcXuwCQKBqeMh5yAOPT2EHV0K03M6Sbys8DbtHQgQzs9cQLlRhqc6kgDDDEEKjrBvW9ipCmOJZ/tvxs4bHUzOhXCkTL69Hq0eII/IhNh393PY3XUb9o++ilpYhe/42FW4HflUFpo5ESESaOomFPuohwwlkjlZlaUegPBXI8Rg7x5s92/C/rFXMHplFIfvfxf3dd+B2chWv5QniBmBMaCrTb+KFfJKSEw1AvRtvhXvP3AYj/Y+gkpQQV0bzEcB5qOovWI2a1a+yLIdtDxXpFALQqSVj7fvfQvVcBYNbXshVyRkXvl/29jr9aEtYHu6yRHGcwU7RhJzDEWErlQuqZZgBVav2ib3XWmsY/EypURgR7eiZmgyrx+7JATHYGodC4uDYYNWP40WSM4kFqUqoafTVb8uPE4EpKtnm1o8eHx0Qmqt1+XttShoaPR0dSKTxbh9P1JcY8sbRXvwisUjEsWNSFvEyGO2cvpHV/8b/A0gMofK2912bwAAAABJRU5ErkJggg==", "replyall": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAD5klEQVR4Xu1UW2gcVRj+/jmze/a+k2y0uRATlWAlkCZIwQdR2ghaapsHWUERCopQX3ywD0YRg+L1IQiKkYoVqaTFVMs+2Jc8pTW1W21t0lZESy8xxTRpLrub7GVmZ84vM5ssSeNDwPog+MEZZs7l//7//74zwP/YMPr6NDDTbRkAbZj3n6LC1Nen7fQ91hCvjRSOjf7hTcXjALLuyyoK99tbXEubzcIbPY82MVsqlC3k5o+/ua3k7tLdx+PY0WgpOjc1XRA7tzag7DBM24GuCTB4uWKGYgVBK3MVMANEQFgKupEpOZovFAgJ/7MAUskhFh5BJqcKd9ypB0KxUCQaIuzb3Ya6sB8LRQs+IaCYQUQI+QXyZhkaaV5wRzH8Pg1S13BwZBIjF2cQjkhMTuWWVmr0dv56ZVpJQfY7z7RxQ8yv+r+d4IHxz/lG+QIngsyxAHFjTPD+k5/whT/TnAgz+4TF9YbGllXiVw6e43NXZvmj59qdloTkqzdNZw2BYRgwlU01QUn7eppppu5Len/sPTrze4kk6WQ5RXpxqJdeT/VSRMYpJHWqDQXpp98ceu2r69TVchcNvNBF9UaALIdJam7TKqi0CBmEtM24vDCJt39+A+P5Mdwdb8L+81/j2uJFjE8M4/ilH5AwmjB45hDSEycwt1RG6vQU7tkUQV7W4NLN3bh/U4uryhoHeASdRiem/cPYO5rCfGEGYV8cZUfB9n+Pz06moNk66iIJOMrBobOHUVY23CSjQR1nZwjD3yygbe8WdDW1gF3VV8EjMIxWTGkTmDNnIIX0vEvEyGVtsKVBSlk9qAu9KnK+xBCkQfPJ6tyt8AhGrqWwI7wHL23rRv/4u5grZRDxhfFg+1aE7/Vj9PyPmM3PIiqj2NLYgZpQHLZiLxHXUcVyEUbQgK3cxNZe4koFMFDgeexq3Y72RDNePfUW0tNpDDz8MR5p7cCpB37By0d7kb58Aof3DGL7fZ1YLAJiJRYBBUuhZKt1BBVDu5lAYLZkYnNtG77o/hS7Wp9ArryIpbxCR0M7jj4/iJ7OJ7FQmEfRUliySliyypVhluFw1ZnrNahainTkTAtSRPDhQ/3IWjmYimGVTQR9MRx4+gAyxQwKptt7r/gqXHHdC/m3GrggQAV8pGIBP5uOQ65L6v0GHFaQPgnFDoQgNPprYCu3FQKAqsZzg4elUK4EziomL43mBp1Klop+8N11TWMH7PZ2ORn3QPVvdMvc2hI852mTWUJLQuoTy4segZD2YsnWuo+lrwrbtteVuTHosGGjpT6BaAxj7pkjyVUl/luomjaZHBJI3g6aJI485WZO6xX/T+IvrpG/vtEnPlYAAAAASUVORK5CYII=", "forward": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAADYElEQVR4Xu1UXWgcVRT+zr13Zqcz+xOSqNlqjNgfpKEo1kIlUpEW/OmDQtmCVfCxPlcRSquL4IM+1idf1AeJYJdSHyxIwaiQB4OCVaTtg3XbJjUN0bq72Ux2Z+/cI3c2m+yWRtPqi+AHd+7MvXPO993vnBngf6wbxaIAM/0rA6B18/5TtJmKRbHPeTKf60+HpyevJEu5HICqvfkLCru//Fq1Cjy7927myPjVsHb96zefaNg9ZS9P4emNkaHvZ+dCuW9nHq0YiLSBEH+nn8CGQQT4nqS5SiMWju/50n0RwKeFEywTgkrNhHfcqTw/66czvsBrz21B1newsKQhBSXH5JsYG8cMZ4OEQ4TxiSv46tw8gnQK07O1ekdaovH8L3PGlaTfPvgA53PKHP7gLJdna3xvv+LAYfYdcKCYfbk8BHPaA2e15ksfnefjpy7wD79W+PhL2+KRwRSX55txD0FfXx+0YVKK6Oj+rXRg7B46Mn6OPpyYocBTJCSRTCtycoqcbHtWvqTvfgtp6pOfKXfyEr2+5366b2gDRU1DKWFNayOxyMIuGQNUFjX278pjdDiLt0oX8NN0Da88swlXT82gEbZAghLbqksaZ76dxZZAIVPT+OLwJPjYDiDtoNlVuhWCDokNvl7X2DQU4L1DD+Hdz8t49f0fMTZxDQhjWFNtPazIBz2FSADaFYgXW/jy6BS87Xdh64CHq8skN+0TJQlhUyevHCtsxgu7h2GfpCMgHJHMJAn1KIZhgJghXYlWqOHNNzDYDgVKpd4TdMMqtMGVeozHtw+CduXRXGyBZKelCEYb/HGxilYYQ7c0Hn15FB+7LqYmL7ZTFQprE3Qss340ifDYG48kdUpgVSsgWtA4+fwZSFdg7MjD2LZ3I0rjZajkE2ujpwZrQRCglzrnbhMIV6BRidC/OYcdh0YxONqHRj0GWxFdWXsImDmxJfH1RrbuBdtxMUMFCruLO+FmXIS/Rwh8618vVtsUMJ4jTJAS3DJmtZHXgm0l1207pg2ULxGkZBIYG7a7qxYN5xU1IpN557MZIXj5mOtBJ83yv4SIxXSVMDKQUpe7CWRKLzS02HP6m7LUusvrW4KChsbI0AAyWZy1oaUCzC2luB2slK5QOCFRuJ0UN6KA0gGrnFbq8N/Gn+tZYrfyIwDzAAAAAElFTkSuQmCC", "draft": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAD1UlEQVR4Xr1VXWhcRRT+Zu7P3rvdbLY1bVlBTRNbYWsf60+FtqtiC2Kbl13wUQlSqIE8KOQtrE8VfCti+iDSF61Z4pMPaotpayCgoGkgsbEptImRkLrppu5udufemSNzN2k22duNCPrB3LmcO2e+M9+cew7wH4M17k9EbGBgIL64uMiKxX/KXERnZycSiUQpl8v5W71MbdAbM8aov7+/3XXdie7urgTVoe2PZCIiMMaUUooLId4A8EMmkzHy+bxcdwoI1jE7e48dPrx/V39/b5ttR0Ak9QbbEFi4dOkrXLkyZoUt3ESgwTn3HMcmy3IJEAybVQyBo7SbUorCvvKtRi2LlIoBkgEWA+y1Wb83Dm3X7P7aXEcqNWUMD8MIlWgdnHMopTA/Px/MW0+hVdMBJ5O74brtD/1oEJzlpoU2aJJsFrJJIg2tu1ISExO/olYTAWEj9HfP85FOvwDX3RlctmNKi+Wgrp9PveUY8sFz2ZkR7RNKoKOORFycPq0To0nFBqwC8GAaDHeX4/fvfv7EwUKZhkzDsH/85Jn3y9IYanmCublbgRRbUT+hQjK5B9FoG6sKomcf/7OrULLPKWKWjomIvRMl9dk2Et2EEI+W6OX084hGH2OMfPVa9/QQwUooRVIpVqwx3nO0b7rQUqKenu0kqoDIRyo2zo3aXwmfYl40AqtQFm8e75udHh08Zv5riaQv8OS+QyhMngcWLwPOTr8twqxiyT9zvG/28ujoMTOdvua3JJicnAkkYmzLRZMEzAS8pXGUJj8GWe0q5jJzpSwvHHl35gINw2Dpa0FdaiGRg1OnTjT9A4AuMzF4xRuY+PI9SGXI9h3cqKyKb148e+vM6CBMZIJF9crQlCINUEqAqGGoKogMiNUF3Bjphe8JGFyypXIc3y2dPKejuXcwQ4zhYeq1JNDpuDG0uw2SAr99fRZeZRmMGXBiu3CbTmJqIaH3onx+c8gtCTZAIOJgzMGd6x9g5fefYER2QHplPH3iIzgdKaA4FSpGKIH+9RFsWh9KKpCyMTf+If6Y+AJWtAOiVEDXKzm4e47CX10GzFgoQdglK8exFRAhzoNKCWaYgF9EZWEMEdeF8law70gvkofe1qVCccOClDK0XG8iOHBgL6tWa20XL45wfYiNXkNgsCHE63hKlsB4BN/O7Id581MogBcK95FMJkMzMjDqdqnneDz+oFKpvHr16pglhCLOdV9Yy2a/Ct/pQPfelxAzC/j59veIoArFbUomdzPHsX7RK/P5vK7v/x+aGq5u2plMJjQCnYGZ4AnkkUHjqmw2qyNvuoe/AVrZw79W6IUpAAAAAElFTkSuQmCC", "labels": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAACbklEQVR4Xu2Vv2sTYRjHv89zdyZ6TdKIUGvcBFEHB0dXTes/cJOLg43iqINuaTdxchNKK7WbySwIasUfk8FBVxFRCoUqjUmUXLwfj7xvLtc0ppcojv3CwYX3ve/n+fW+AfY0QtRbF9l+H1dEkHH3/pNEJA5wN5lqQUU/fwm5tAdyLUjHS84mZUHUXiKqawiR+mBoNjqC2yXkLjrn32UPZrJ+x4fByYGJSGjYJje/tipHzz29KuIYQDUcVjKdQbsDymbtQ9mpvI22ByiAYiRVWIDMqdyV9bUiE1VLCiLyJ0QDlIIw8MK2J/LLEyKDIB5A0bIMkCI4++wXThTm1teK2A3CPYAqJDOpahKLS2xmieETIyRm1mvxQ913hGKh4fUgi0TVAHC4fyJjgBapVnWA/Axw7C5w+HLydOlMxByEEOucdSP7AMrcB8w8MF0CDBvIF4GJ00D4c+fWfvUgTc8vHD8yt/FiZnX1zpQNKZOC9AHUTwMIWsD3J12L9geg/RGgdHLHCQiDUNtZlnUmzVYKmBdlGTdZS/eSgI1loPkGcD8BQQOgVDJAxOd82tz6sllbWnlUvLWIhlxXxwSyE6BldKv34y3AqbHMManMv9UePng9q83L0CMw0IOeopFkO6p7wmEQ0eZ1bf5y9tq9Rl2kzLTQNVeKMyDmEEQhM6trLzr5CSdaEGIyFUXeZ04LsXkMSB8AuW4nk4PPepJGXWEqqf0mb33erK0svbpwY7nZjXzAPOoo8LwMk6dPnrUn9hm+25/XcIn4YtkGP3v8vnbzPloi2zX/7xr1PxIXo1JxDAdAdcwQ1F44w2/QPf2VfgPB5Q78fEqlpQAAAABJRU5ErkJggg==", "filter": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAC+klEQVR4XrVVS2gTURS9981kmrFGa5WiIuJCUNyoULAuShXdKFVBnIK6sIJY7EqxC3UzxpWICzdiW8HPxoUBcSdKoA2KhdoS6g9NP8aqjbG20cQxCZ15V27SfxuTYD2rgXnvns+79z2A/wycqk/TvhcCSAtRJS+yqk1TbP20YWWwp8cCO4UAZQAyXZwjUUKZPVa/3FRt6BZYPz7ePZ5Cw7iv+ACgapV+efW69Y2OnbaQpAuwSIuESCRtl7tUG4lGOgfeBo36LafjCJw9p1XZoB4wTj2vWLu+MhkfBlTUvPYnwFaldEDTPZCIjSbCodeVL64fDJkmiWwMlD3gpdWXy3bs2/to6fIV28ZSlg2ISkEsRFLV3JBMJmP9b17uCbYaXZlkfHWOyBTgOC4C/nx2PuZ/+GB/IjY6rC3yqMTMecDbFZeGtkNK+N2rw1y8xmxTuTj/yxIwvCiZ1erwfhvs6639nYiPujQdiEjmckFEJBTVkYTi64e+k103DvlrTFID3p32xJ4pAgBgVsMgpbvlYGdfT1dtOplExaVxAvP2NArFVt0e9ctA75m2K7tusvKAFyeLz3QwDp8PHVYRvHW0I/o53ECEQlE1h9XOcmJruscV/Ri6Gbiy+5qZVZ6JZTpy9npWzU67usnfsG7jpmZppyRJmXHMsbkXl4uhcOjuY3N7vXGfFF8dcpRznM6IaDq4ODt5enV3S3Swv1koGhJwVtwxOo5+/dTxuPl2o0kkfHUXufC8MeYkYAS84HAvP7l0+uyv2MhPVS0RAoV0bAcH3r87B5HW3+072gWAN2cj/JUg01xelEuqat0EzqRCbizXIl3lIa2oGP7rpZaXgBG30gSzjgsdPvT810lBBP+CIghYc+6hy4XCCJw0SimXaXqpACyOKA8BZ0wIupX4Home+B4Zei1Ud4nLXSpAzBm8eVHAnYwE3TD2vLv1DgDcq2nyH/GUr7gAkrR/OZs54GlFnBj8NfrmY7fLxhcV9/LlATJRvkULgMwDVZDyP7lhYMih8u9hAAAAAElFTkSuQmCC", "settings": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAFTUlEQVR4Xr1WTWxUVRQ+975773vzZmqnlJYOlBA2xAARU5WESERlocaNMRlNTDAutLR0kkYiBCWmHTRSDCw6rbZUSVyZxm6MG9BIJDEsjCSgiyZKjZC2FJj+0Zl5P/e9d685rzMNf3WndzF/95zznfOd75w3AP/xIavF11oTQoiu3R840JPiHBjAIgCkIZ2Gcj6fD/G+p6eH9vb2osOKfe3QhwGgAxojCH5GG8b8rxlT15SyrhpGdG1uTu7C39vb23k+n1c1+/vjPQCAAdFh376uxmpGsY3WUG8YRj0h0IjvAIqj7cjISNDVdaitq+vQerSvJVQ79yDWgnd2Hnmirs76zvO8jwqFvuGenh62sOD9wLl4Vko/4FzwKFIv9fd/8n0ud3inEPyCUuoP39fPDw31LQBoArBM1wrAXcGfsix2llLSiNdBIDsRJJc7/KNt23sRgDHOb9+e3V5fn9BC2BejKEozxiEMg1+k9F9vakpN5vO9GkGqAJpoDdDd/UEzIfpPxvgjUsqAUsoxi8bGNZ9xLl7lnGe01kopRaMo+urmzZsvGAbLhGGgtIYgnU6bi4uLHw4Onvg4m/3GGBt7LbqnAgCg8/PeO0KYnweBBOS0qakJ1qxpJPhdShlTaxgGWJYF5XIZbt26pX3f18lkirquc7qhwcwBgMI+ou0DTR4YODHkebLTMIygublZJ5NJcJxyWCqVNOc8Dux5HpRKpYgxptetW6cTiQR1nMqZQqGvY3x8mx4f34aJx8mvOgfHjp0cWLu2KVeplEOtNdu160nYsWMbIMjExN/w008XwXVdZdtJurR05/LRo++2PUzyMQAOEeqcEJrSWoFSmm7YsH6LbdsZzHzPnqfJ7t077/G/fn0SRke/1UIIEkWRc+PG9KUgiCJCiBJC0DB0Dvb3n7zCljXuc631y5Zl0igKY46FEDHnqVSKtLVtx8nGWcC+ACaxadNGaG3dQCYnpyCRSNi2nXrGdZ34XggTgiBojAcUX4QwtVL+vJRefRRF2jAYUUoZ2CMEYyw2i50JiYcuPkLwKrDWQSBDKX2glGJzqdZhvEbiJkvpo1uac5MLYQrGGEcpMmbA0lIJJiaurWSulMIgsLh4ByYnp+NKlVIEJS2EyRnjJsYhZDn5+KW52SwVi97eMPQNrSkPgqgUhkFHXV3dm1IG0fnzPxuJhAmbN2+KM5+dnYezZ88jhSqVStFKxfm9UinvJwTqtDZCrX0gxL68qopyuYOPCpE8l8m0bDQMgwRBEC++1tb1BFU0PT0Dvu9jM+ONWywW3YWFxbeHh0+N3q+kFZniVsxkMtH8vLuTMXEOAHCx6ZaWFm3bNsWGe56PkoilalkJpBZmZ4u6UnEIzofjOB2Dg5+ebm8/zUdG9mMP/nVVoP5pImHTdLr+smmaWwzDSGKLldIkDMPfisXiYwgcl0eIsqwE8zx3f6HQN5LNZo2xsbGoOslE9/b2koYGMaeUPhJ3n9J4/D3PPYNDNDU1dWl2dg5mZmbCYrEIV69OvFUuV96wLAtpUpQaLAzlPAD5CwW3devWWGvL+gMA3B3VTIZyufdlKmV/6TiVLwYGTrTjvVKRQp0jLahz27abCoXjo7nc4XrbTg5LKe+4rvfi0NCpX2ub+YFdhA3D0gYHj59x3fJzDQ1mB1a/PIyATy1V1TluzxADIedISxB4r1SDs9qiu6eC2kHeqhlcwN/Gx8dx4CJCIGmaJlVKmaZpgpSegYGy2axAztG26hcPWO2suuyqTcIyYy67u997nLFkWkoHHzIkDOFKf38e/wGQbDZLkfO7M//fzj9nntn6Liq3FgAAAABJRU5ErkJggg==", "folder": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACRUlEQVR4XqVSz0tVQRT+zszc96OnvufzR2pppbioyFqIJQZFtWqZCKUQtIh2gS2jQgqConAt7WoR9F+4LCUoAgVJgwwjNN+7Pr3Pe2fmxFzzmWlB9MEwDHPO+b5zzgf8JwgMar/RXjP7epYqtQrAgRNZHD7XEATf95k/cYyPjBs6NthWW9+Rncw31dSxtswMEkLaoByIxYWlM29GP737m0hlIktCUT5Tnc6a0IABSCkQRiGsoVsnhzvmQCDL8VcMYmIvScQq8UL5RR/7RUOUSidZS8OCBAGMhuYcWjv3XnVPZgshJKSQMMZAeQpfvyxiamJuQvm+j2TKo5a2RtKhhjaaJHuorc5jbX3NuHxPJRCGIYpBAdVVGVeAlxaKZIIoVE6SZYZLjkIN1oQPkzO4M/AI3Z29MozW4QcFDD+7jvzBFDxPgS3YWkssQKLSF5FjR12uHncHHuPhq9uYmZ+GJ5K4OXYN/aeG0Hf0LErlEqSUlbnGCjYhhMBqUEJPz2ncHxzFvZfDsNbiUu8V9PcNYeztA8gtzhjbCji4QZXCIo4f6sbI5adYWJ7H+a6LsGwhRUXw7gq2lEgYa3CktSs+2oSQYgfXdgXOQRsHSFAyVrIJJRMb+3fG/SWu0oIQZL2EsgywpYieTz2BJAnnnTjp5/2t/Bl70hl4ScVSEpEFq5amFlorlWvmPs4LE1pnM0ybGTgz/Q63EUEiHvbKyipS2bRSmcZmf7WwfGFifMmD1vFcldq9Xx3/6zisKpeCl8u838Hyr/gBYUr1ryXDOL4AAAAASUVORK5CYII=", "inbox": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACGUlEQVR4XqVSMWtUQRD+Znb3vbtL7uUuiRBDLAKpJI2cpLG4gKWdYOEf0Mq/oKViaSFoayGkEm1EEExlEbSIIIgSPDAXkzuOS/K4u7zb3ZF9yakxIIF8sMXOznzzfTMLnBGU19fv6TqWT1L9FVp9B9T/yVhdXXZn7A/Q3I2VIgb7d5xHicSJiJAHoJkxN1OBZqDZTtEbZOCjdkQkZGJikmd699O30mxt4f784mV2wyw8wnpBUlR4fHsB5SJw9/km1r7uYbyg4LxAaYXWzzYanz+u6f20JSa+uJMkhWmbsTAJeQEmSgqTJSDWwGTZoFopoGAYznsYE0u35Sjr9zMdVIkXbYdDbYeZKCbq9hzsUGGQWURKo5MeoNUdYKZiQi4IJCKewEw5QUCQHk54vnllClPjCrFhEAHXLlVQmx/Dm/VddFKLiA+XFzCay+GFgH7mYZ3g+lIVkQ6SgauLZVyYjtDatzCKIPJneccIgvexmLHyvoOXH7o5oWLgS3OABy+2ThSfUJDPQ4DKmMbTt21sbB9g6AQPX23n9jQHi8fxewYikp/wB0Jnaz0evd7BbFWj0TrItxJWOMob+cgJiNibyPgQ5TBiAEkENDoOG22HyYk4t2cAeBFEJhJmRfBedPn8ORr0esmP75vsbBZWdGjlSElAKB7NPcQVM9K0jygpa6rdemKaW7zU20tDg9PBWhTGKzAJ1k9X8B/8AjLi4gwLMdVCAAAAAElFTkSuQmCC", "account": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB8ElEQVR4Xq1Ty2oUQRQ991Z19yRjzDCSCYiDj/hixF38ESFocKHgwp2/MMR/0I2bgAsZ3foDWRhx4UZIxigB3URFiZmH48xU6l6p7nklKAHxQEN3161Tp849lzCCEkAKgCt31wvFeFf3c5bCsu3mdbf/k358/dT9/OJeB+NapAWoKmOF5NLN54scRY8hcrLvfpF4SdeJWeM4Fra5ju+2H2zVlleHeyhlU+D0ndUk5/JvTTJzwXUaKM2XMDdXBDNjb6+JnZ0vUDIwBLh+t/KhtlyvVqtsUwVEml96Ni0R5n2vLYvXruLc2TIRUSox3Ov7tzJerr/xTow11pYB1Dc3rxAPLTCRUwX2mZkLszMURRGpKokqMTPNFo5THEesKmoMueG+TMEA4UARwdraaywsnEGpVAQRo9FoYXv7I1rNNuKpY+R6LvMuGDxJECSEO3vvsLHxHvU6B1J4L7DWwFqb1kziAMFYCSFJ4tG3HVSpyKBtY/yRIEAPH/UXjEz8V/xvgjTKRyIkc1g0UuBdNEjlkZcXAcwhAiXfa4ZwKJmUSIKNBx5FaAERG4ZKc9Sx9GUwTJdv1W6TyT2CynTW8GFeMsXEFt51Hm5dvHE//bFC2bRlyMb5/NKTSjJ14pTvtxUmxAiAV0VsCQ6td0+vv5o06TfsI8rFNLD9BgAAAABJRU5ErkJggg==", "outbox": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB/ElEQVR4XqVSLW8VQRQ9d+bu5/togUcoFAR1iEJNawgfCZZgSPgJdQgECEyDQpDg0TgcohqBIIQUUQSBlGAoLV/hkb73lp3ZnUtmtn2kNAjKSUbM7r3nnHvuAP8J8v1PlsD74bl4B/V++naBHt04nlX94jq5KrdCQiLBFaAAZ+CcgYq7gKvGjSIkWaJJa/WQ11Y/5HOz03fPzh9TpXGg0E6As6D0ECiZRP39DSjKAecgAJgVNtb7eLay/oK/bECSef05n2j3tHECCIEYUn5D+8IScPAUhstXARGE71IjSSJxmwMqftZGeT0RsLUVG1OxrYjN1iark9dYps4z4sPMZ26xGfbZVjVb60Kdc8JKgwJBME0EUhqoh4imzyFfuA3yql5x5jKy04uAHYQaX7uDMUGA+AwY8YlLqL++AqSC1/AZ6N4cVGsqBBsy2sbe/esExco9gFvoXnkMirsoXt6H/fgUKj8CkPZKf3Gw7QIqAkWt4Ci40imIs+b+B8YORCScMYlfmc7CCAKCOE/W1DSnKQ0EisjFCTuBX6MfUAGqhH1+M2SiR2ugvA1SCuIIScqimcjVEJ452qHBsOy+f/tJmcpr7UAgr981F50EIj+7V9BKYfSjQKcTMz1YRNQqDyxs9UeRf6y7UuW0Iaj8n99P2V97kyl0Kqt7QvlX/ALtLtflIbrpXgAAAABJRU5ErkJggg==", "unread": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACL0lEQVR4XqVRS2hTQRQ9d+a+fNqk4WlMVWoo1IXgB0x1IWgI2Cq4kkIVu3EnFdSNIN1I3SriwoVUQRAXLQhdVbELUShIsf6tuFLBhVrRtM1Lk7zENzPyXjQYKRb0wCxmmHt+F/hPkD8/PAzO/QNR7hxUQNCMZZ6aYJpudGUoYbcY60wozK6zuIhK0SXBy9vRGmAmxFe3G0voWLWqxzgiRQwKQ1KXsDObQ3J9GtWlIkgKUODGVyRorcCRFtQqJbx6eA8sDIyhJ/zh9UJxU6ZzbuO2bPLt7HOzYcseSu/aAdScug0iQCkg0oba/GfcvXEJ7V3bTdnJ0/tnL78JhCCMUZzZ18fdvQf59vWLPDM+wlCKTWWJlbPAkILfTU/y6PnTvDbdxdmB4xyORNmrKG6k9ZYK6OrejVRHJyZvXsb8l4/oGRgEt9l4PDGKNzNT6DkyiI7NGcB1oZQHYcE0CISQQMlB3E6i7+Qw7o9dxcS1C2hNrEIhP4e+E2cRT62DcgqQ0VaQHw1Ac99SwlRdSMtC79FTmH1wB87CV+w9fAwyFIYuFSGkbFpRg8AYA/iHCMbzAM/D1twBgATglqHdMkiI4B/5/37iF4GWoYhGOGrI8yho3offPhRghf289aX4w5GoISLSGoaTqTjVqm58anxEaOPv/u8ItEmglP8Euz3OHPpedLQn9z+dfmSZGozWK3LAT2KvSZAdS7z4Q3Al/d9R7yGYuNUPif4VvC+D/kPQPwA0Js9X5F7mpwAAAABJRU5ErkJggg==", "read": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACMklEQVR4Xo1TwWrbQBCdXa2FbGidUNMYfDE2VAkNhEAIhd6K+wmh/YD+gs/uP/jYi4/Gh1AfDbkEelBCTpUvwURgG5OQg7wRjmRb8k6ZpTLuoSYPRrsazXv7ZhYBbAEi8k6nY2yr+S8QcU38u2cvEkJElpJbrdb7brf7mYiMMWg0GnyrCNmlQsLFxcXX+/t7PwgCdBynAQCC8pvO/gEi6oJarZbv9/s/5vM5Pj8/YxAECSLiYDD41Ww236Ui5HQtkFprt9sfh8PhLRGenp4S3/fVdDpFKWW8Wq3w8fFRXl5efkuJWoQeZPvq6ur7w8NDnCQJ+r6fSCmJuA7KRVGkXfX7/fb5+fkbPZt6vf7q6Ojo59nZ2ScSms1mijHG01lsglxYloW5XI73ej3v5ubmiwjD0Dw4OPhwfX29siyL2bbNDcOA5XKpuSSEiCCEgEwmw0ajEUVSqVQqURS95YPBAAuFwuz09NQwTZM5jgPj8RhM09QkErAsC6SUQN+CIICTkxNjb29PxXEci3w+D3EcczqlWq1CqVSCu7s7mEwmYNs2ZLNZcF2X7MP+/j7s7Ozo/XK5pDaZvrrU5nw+J5tweHgI0+kUPM/TrZTLZSgWi7qVxWIBnHPNIWgBzrmiEEIg6cVxDLu7u3B8fAxKKS1KQkSi+XDOUSnFaBU0uDAMX9PkUzdUmCSJXilIkE7dBL0rpYTIZrOB67o1z/My1AINLgWJaJsbOQLlKSel/P2iH2wb/gDn9kUvyJRTQQAAAABJRU5ErkJggg==", "clip": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACF0lEQVR4XoVTv4sTQRj95kc22SL+yl8glyr2coWQQuTSXeOGZTZEOBsxBsFWdFmwtrhOi0DOpAipgoVyXTpLq1QiHMQQUOQqMbMz38gXsiE/UB8MzMx+89773uwA/AO1Wi0fBMHVjRK2W853N+I4Xu5FUfSiVCrNPM+bNRqNM6XU9VXtFsnWIggCMRwObRiGrwqFwnOt9RPn3LdcLndqrb0ol8tVIkmSBDPhTQJSxmazeeCc+6K1PhoMBudUeHx8fK1YLP4AgJNer/euWq2K8Xhs6Nu6hcy6MeautfY7HVZKJWEY3hqNRpfW2o+IeB8AXKvVcpmDjICcYLvdzgPAQwD4AADM87yXQogDmgPAe875YaPRuFmv1zETXDugvubzeYFzfhsA3pLSYrHQAPCb5saYPiLecM5VaD2ZTJbtb92C53kOETXnnJwQJCJmOXkAYBljRLrG3jUSqTHLfPbgnGM0/kcAjDG7KkLO+TIwrTVd3Tq83RA3gUIIn0KSUlILkkL0fT/POReMsS3Xey0IITxr7TMKFRGPfN//vFJ+zBi7EEJ8IvLhcLj8mTICssan0+kvY8yJlPJeFEWH/X7/vNPpzKIouiKlfIqIb7rd7uXq3LKdrUCImZSVUqdSylaapmeMsZ+c8weI+DVN0zuVSsUkSUKH9wkIcRzLJEmMUioQQjxCRHqNA631a3onK9G9MHex92z/hj9NouXXuqwYeAAAAABJRU5ErkJggg==", "flag": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABvElEQVR4Xp1TwUocQRB91TXjimsi7NWAAdeD60EECXjypkJEEFwvfoPkkEtu4iXgT4TkPJfgDyQGIqKCIroeAtH1pBhBJO7M6HSX1MQdXNk16qObprvrvVfd1U1oDfo2Osq6/X1lxS0C7oFYoDg/n5ubnPywMzg4/adYfNUkWAU9KZd5ATD1fQLSLqVyuTAUx2cfq1VIFNUsUYWBnwz8MMZsdlcqR80y8OqL7PsiUXR6kSSFF0BHzpjhHNGwFXl36dzl7/7+HQOsMbAlzm3bKPr1ulqNM4FbeETEDnChcxKKWF3PGZMvMI9YYOTc2l0xZilqbz8EcHVfAKJNxAkRdzKzT4SatSenSfKVjfnUs7+/fvcoDQJK9omoy/O8vyK4Flm1zn1O4ni59+DgRIkCUACYWSDNLhO48H0xIkzAcejc8hXzl769vdW6m94+gkDoXzlT8t1K4M3ExMuZqanr9+PjbzMSQErUsdUbyOpZ0Bshkt18Pk5rXSq1ESAUBFbH/woo1CZvLSupMjDQkOajBBSOqKVbM2RHeC7uCzzJXdEgQERtRPSkrDQ4dQ3DsGatHRORDZ0HQfDw973FDfK2tqBuNONMAAAAAElFTkSuQmCC", "flag_off": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABlUlEQVR4XpVSy2rCUBCdid5YhFKELlqQlK66yKqILnTlR5h9d/6FZt8f8Bfc+Qv1kQT8AKWFUoqFliqlUCLp7UyZYCC+WjxwF3PnzjlnZi7AP2i1WoYcZsZdT+NLSSIie553g4gLrfUkn88ver3e3HVdShcKmcTJfUJgICJ5njdh5ttsNttn5iIRmYi4JKJ3Zn6dzWZzx3F+0oTZdCDqAPBSqVSmADBlZmM0Gp0S0blSyrYsC4MgCInoSyn1UCqVwjUCAMggohKbtm1L7rtWq70BgBwYj8eW1voaEU9M03wGgC0CAa76iyQYDAbHmUzmEhHPtNafRNSvVqviNMaaAxmmYRhLSQyHwwvTNItRFB1JW2EY3tXr9TgnDl3XZZn/ZguaiK583/+QtSil7svlcmw/KWy327Kytc2Icrwa3/eDIAia3W7XTA0X9/0BQVy4sYknx3GiTqejVoWiKHZ3YouAiHLyslAo0F+FCbYIZDD71HZhF8FB2CQ4SH1riMycQ8SDXCX/IFFuaq0fhbnRaKzveg9+AfQpvFxtRSCCAAAAAElFTkSuQmCC"}
 APP = "Gmail Offline"
-DATA_DIR = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "GmailOffline")
+
+
+def clean_profile(name):
+    """Název dalšího účtu (profilu): jen písmena, číslice, pomlčka a podtržítko."""
+    return re.sub(r"[^\w-]", "", (name or "").strip().replace(" ", "_").replace("@", "_").replace(".", "_"))[:30]
+
+
+def _profile_from_argv():
+    if "--profile" in sys.argv:
+        i = sys.argv.index("--profile")
+        if i + 1 < len(sys.argv):
+            return clean_profile(sys.argv[i + 1])
+    return ""
+
+
+PROFILE = _profile_from_argv()              # v69: prázdné = hlavní účet; jinak další účet s vlastními daty
+DATA_ROOT = os.environ.get("APPDATA", os.path.expanduser("~"))
+DATA_DIR = os.path.join(DATA_ROOT, "GmailOffline" + (f"_{PROFILE}" if PROFILE else ""))
+TITLE_SUFFIX = f" – {PROFILE}" if PROFILE else ""
+
+
+PROFILE_COLORS = {"red": "Červená", "orange": "Oranžová", "green": "Zelená", "purple": "Fialová"}
+
+
+def profile_dir(name):
+    return os.path.join(DATA_ROOT, "GmailOffline" + (f"_{name}" if name else ""))
+
+
+def profile_color(name):
+    """Barva ikony dalšího účtu (soubor barva.txt v jeho složce); výchozí je červená."""
+    try:
+        with open(os.path.join(profile_dir(name), "barva.txt"), encoding="utf-8") as f:
+            color = f.read().strip()
+    except OSError:
+        color = ""
+    return color if color in PROFILE_COLORS else "red"
+
+
+def profile_icon(name):
+    """Cesta k ikoně účtu: hlavní účet modrá, další účty barevná (když soubor chybí, modrá)."""
+    folder = os.path.dirname(os.path.abspath(sys.argv[0]))
+    if name:
+        path = os.path.join(folder, f"gmail_offline_{profile_color(name)}.ico")
+        if os.path.exists(path):
+            return path
+    return os.path.join(folder, "gmail_offline.ico")
+
+
+def list_profiles():
+    """Názvy už založených dalších účtů."""
+    try:
+        return sorted(n[len("GmailOffline_"):] for n in os.listdir(DATA_ROOT)
+                      if n.startswith("GmailOffline_") and os.path.isdir(os.path.join(DATA_ROOT, n)))
+    except OSError:
+        return []
 DB_PATH = os.path.join(DATA_DIR, "posta.db")
 CFG_PATH = os.path.join(DATA_DIR, "nastaveni.json")
 OUT_DIR = os.path.join(DATA_DIR, "odchozi")
@@ -933,6 +996,9 @@ def process_actions(M, con, log):
         try:
             if a["kind"] == "delete":
                 if M.select(imap_quote(a["label"]))[0] == "OK":
+                    if trash_raw and a["label"] == special_label(con, "drafts") and trash_raw != a["label"]:
+                        try: M.uid("COPY", str(a["uid"]), imap_quote(trash_raw))     # koncept: do Koše, jinak může v Gmailu zůstat
+                        except imaplib.IMAP4.error: pass
                     expunge_uids(M, [a["uid"]])
             elif a["kind"] == "flag":
                 if M.select(imap_quote(a["label"]))[0] == "OK":
@@ -1087,10 +1153,16 @@ def ident_label(r):
 
 def identity_for_message(con, msg):
     """Odpověď odejde z adresy, na kterou původní zpráva přišla."""
-    found = {a.lower() for _, a in addrs(*[hget(msg, h) for h in ("To", "Cc", "Delivered-To", "X-Original-To")])}
-    for r in identities(con):
-        if r["email"].lower() in found:
-            return r["id"]
+    idents = identities(con)
+    # pořadí je důležité: u přeposlané pošty je v Delivered-To adresa hlavní schránky, ale zpráva přišla na adresu z pole Komu
+    for header in ("To", "Cc", "X-Original-To", "X-Forwarded-For", "Delivered-To"):
+        values = [str(v) for v in (msg.get_all(header) or [])]
+        found = {a.lower() for _, a in addrs(*values)} if values else set()
+        if not found:
+            continue
+        for r in idents:
+            if r["email"].lower() in found:
+                return r["id"]
     return 0
 
 
@@ -1132,16 +1204,171 @@ def build_email(cfg, row, ident=None):
     return msg
 
 
+# ------------------------------------------------------------ v65: hromadná zpráva
+MASS_PAUSE = 1.0            # s – pauza mezi zprávami při větší dávce, aby Gmail odesílání nezastavil
+MASS_LIMIT = 500            # nejvíc příjemců v jedné dávce
+MASS_EMAIL_RE = re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
+XLSX_NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+
+
+def _xlsx_col(ref):
+    """'B12' -> 1 (pořadí sloupce od nuly)."""
+    n = 0
+    for ch in ref:
+        if ch.isalpha():
+            n = n * 26 + (ord(ch.upper()) - 64)
+        else:
+            break
+    return max(n - 1, 0)
+
+
+def read_xlsx(path):
+    """První list sešitu .xlsx jako seznam řádků (seznamy textů). Bez dalších knihoven."""
+    import xml.etree.ElementTree as ET
+    with zipfile.ZipFile(path) as z:
+        names = z.namelist()
+        shared = []
+        if "xl/sharedStrings.xml" in names:
+            for si in ET.fromstring(z.read("xl/sharedStrings.xml")).iter(XLSX_NS + "si"):
+                shared.append("".join(t.text or "" for t in si.iter(XLSX_NS + "t")))
+        sheets = sorted((n for n in names if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", n)),
+                        key=lambda n: int(re.search(r"(\d+)\.xml$", n).group(1)))
+        if not sheets:
+            return []
+        rows = []
+        for row in ET.fromstring(z.read(sheets[0])).iter(XLSX_NS + "row"):
+            cells = {}
+            for c in row.iter(XLSX_NS + "c"):
+                kind, v = c.get("t"), c.find(XLSX_NS + "v")
+                if kind == "s" and v is not None:
+                    try: text = shared[int(v.text)]
+                    except (ValueError, IndexError): text = ""
+                elif kind == "inlineStr":
+                    text = "".join(t.text or "" for t in c.iter(XLSX_NS + "t"))
+                else:
+                    text = (v.text or "") if v is not None else ""
+                cells[_xlsx_col(c.get("r") or "A")] = text.strip()
+            if any(cells.values()):
+                rows.append([cells.get(i, "") for i in range(max(cells) + 1)])
+        return rows
+
+
+def parse_table_text(text):
+    """Text z CSV nebo ze schránky (Excel kopíruje s tabulátory) -> seznam řádků."""
+    import csv, io
+    text = text.replace("\r\n", "\n").replace("\r", "\n").lstrip("﻿")
+    first = text.split("\n", 1)[0]
+    delim = "\t" if "\t" in first else ";" if first.count(";") >= first.count(",") and ";" in first else ","
+    rows = [[c.strip() for c in r] for r in csv.reader(io.StringIO(text), delimiter=delim)]
+    return [r for r in rows if any(r)]
+
+
+def read_table(path):
+    """Adresy ze souboru .xlsx, .csv nebo .txt."""
+    ext = os.path.splitext(path)[1].lower()
+    if ext in (".xlsx", ".xlsm"):
+        return read_xlsx(path)
+    if ext == ".xls":
+        raise ValueError("Starý formát .xls program neumí. V Excelu dejte Uložit jako → Sešit Excelu (.xlsx), "
+                         "nebo adresy v Excelu označte, zkopírujte (Ctrl+C) a použijte „Vložit ze schránky“.")
+    with open(path, "rb") as f:
+        data = f.read()
+    for enc in ("utf-8-sig", "cp1250"):
+        try:
+            return parse_table_text(data.decode(enc))
+        except UnicodeDecodeError:
+            continue
+    return parse_table_text(data.decode("latin-1"))
+
+
+def detect_columns(rows):
+    """Vrátí (má_záhlaví, názvy_sloupců, sloupec_e-mail, sloupec_oslovení | -1)."""
+    if not rows:
+        return False, [], -1, -1
+    width = max(len(r) for r in rows)
+    rows = [r + [""] * (width - len(r)) for r in rows]
+    has_header = not any(MASS_EMAIL_RE.search(c) for c in rows[0])
+    data = rows[1:] if has_header else rows
+    hits = [sum(1 for r in data if MASS_EMAIL_RE.search(r[i])) for i in range(width)]
+    email_idx = hits.index(max(hits)) if hits and max(hits) else -1
+    headers = [(rows[0][i] or f"Sloupec {i + 1}") if has_header else f"Sloupec {i + 1}" for i in range(width)]
+    salut_idx = -1
+    for i, h in enumerate(headers):
+        if i != email_idx and "oslov" in h.lower():
+            salut_idx = i; break
+    if salut_idx < 0:
+        for i in range(width):
+            if i != email_idx and any(r[i] for r in data):
+                salut_idx = i; break
+    return has_header, headers, email_idx, salut_idx
+
+
+def mass_records(rows, has_header, headers, email_idx, salut_idx):
+    """Příjemci: [{email, osloveni, fields}], a seznam vynechaných řádků (číslo, důvod)."""
+    width = len(headers)
+    data = rows[1:] if has_header else rows
+    out, skipped, seen = [], [], set()
+    for n, r in enumerate(data, start=2 if has_header else 1):
+        r = r + [""] * (width - len(r))
+        m = MASS_EMAIL_RE.search(r[email_idx]) if 0 <= email_idx < width else None
+        if not m:
+            if any(r):
+                skipped.append((n, "chybí platná e-mailová adresa"))
+            continue
+        address = m.group(0)
+        if address.lower() in seen:
+            skipped.append((n, f"adresa {address} je v seznamu dvakrát")); continue
+        seen.add(address.lower())
+        out.append({"email": address, "osloveni": r[salut_idx] if 0 <= salut_idx < width else "",
+                    "fields": {headers[i]: r[i] for i in range(width)}, "row": n - 1})
+    return out, skipped
+
+
+def merge_text(template, record, fallback="Dobrý den"):
+    """Doplní {osloveni} a {název sloupce} (na velikosti písmen nezáleží)."""
+    values = {k.strip().lower(): v for k, v in record.get("fields", {}).items()}
+    salutation = record.get("osloveni") or fallback
+    values.update({"osloveni": salutation, "oslovení": salutation, "email": record.get("email", ""),
+                   "e-mail": record.get("email", "")})
+    return re.sub(r"\{([^{}\n]{1,60})\}", lambda m: values.get(m.group(1).strip().lower(), m.group(0)), template)
+
+
+def queue_mass_mail(con, records, subject, body, from_id=0, attachments=(), fallback="Dobrý den", label="INBOX"):
+    """Pro každého příjemce uloží do Odchozí pošty vlastní zprávu (příjemci se navzájem nevidí)."""
+    os.makedirs(OUT_DIR, exist_ok=True)
+    created = f"{datetime.datetime.now():%d.%m.%Y %H:%M}"
+    count = 0
+    for rec in records:
+        copies = []
+        for src in attachments:                 # po odeslání se příloha maže -> každá zpráva má vlastní kopii
+            name = os.path.basename(src).split("__", 1)[-1]
+            dst = os.path.join(OUT_DIR, f"{datetime.datetime.now():%Y%m%d%H%M%S%f}{count:04d}__{name}")
+            shutil.copy2(src, dst); copies.append(dst)
+        con.execute("""INSERT INTO outbox(label,to_addr,cc,bcc,subject,body,in_reply_to,refs,attachments,created,
+                       draft_label,draft_uid,from_id,html,inline) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (label, rec["email"], "", "", merge_text(subject, rec, fallback) or "(bez předmětu)",
+                     merge_text(body, rec, fallback), "", "", json.dumps(copies, ensure_ascii=False), created,
+                     "", 0, from_id or 0, "", "[]"))
+        count += 1
+    con.commit()
+    return count
+
+
 SEND_LOCK = threading.Lock()      # odesílání hned i odesílání při synchronizaci se nesmí potkat (dvojí odeslání)
 
 
-def send_outbox(cfg, log):
-    with SEND_LOCK:
+def send_outbox(cfg, log, wait=True):
+    """wait=False: když už jiné vlákno odesílá (např. hromadnou zprávu), nečekat a vrátit 0."""
+    if not SEND_LOCK.acquire(blocking=wait):
+        return 0
+    try:
         con = db()
         try:
             return _send_outbox(con, cfg, log)
         finally:
             con.close()
+    finally:
+        SEND_LOCK.release()
 
 
 def _smtp_connect(cfg, ident):
@@ -1159,40 +1386,104 @@ def _smtp_connect(cfg, ident):
     return s
 
 
+SENT_MARKS = os.path.join(DATA_DIR, "odeslano_ceka.json")     # zprávy, které už odešly, ale nepodařilo se je odškrtnout
+
+
+def _sent_key(row):
+    return f"{row['id']}|{row['created']}|{row['to_addr']}|{row['subject']}"
+
+
+def _load_sent_marks():
+    try:
+        with open(SENT_MARKS, encoding="utf-8") as f:
+            return set(json.load(f))
+    except (OSError, ValueError):
+        return set()
+
+
+def _save_sent_marks(marks):
+    try:
+        if marks:
+            with open(SENT_MARKS, "w", encoding="utf-8") as f:
+                json.dump(sorted(marks), f, ensure_ascii=False)
+        elif os.path.exists(SENT_MARKS):
+            os.remove(SENT_MARKS)
+    except OSError:
+        pass
+
+
+def _finish_sent(con, row, raw_copy=None, tries=180):
+    """Po úspěšném odeslání: smaže zprávu z Odchozí pošty a naplánuje smazání konceptu.
+    Databáze může být zaneprázdněná stahováním pošty – zkouší to opakovaně. Vrací True, když se povedlo."""
+    for attempt in range(tries):
+        try:
+            if raw_copy is not None:        # cizí SMTP: kopii uložit i do Odeslané pošty tohoto účtu
+                con.execute("INSERT INTO actions(kind,data) VALUES('append_sent',?)", (sqlite3.Binary(raw_copy),))
+            if row["draft_label"] and row["draft_uid"]:
+                con.execute("INSERT INTO actions(kind,label,uid) VALUES('delete',?,?)",
+                            (row["draft_label"], row["draft_uid"]))
+            con.execute("DELETE FROM outbox WHERE id=?", (row["id"],))
+            con.commit()
+            return True
+        except sqlite3.OperationalError:
+            try: con.rollback()
+            except Exception: pass
+            time.sleep(1)
+    return False
+
+
 def _send_outbox(con, cfg, log):
     rows = con.execute("SELECT * FROM outbox ORDER BY id").fetchall()
+    marks = _load_sent_marks()
     if not rows:
+        if marks:
+            _save_sent_marks(set())
         return 0
+    marks &= {_sent_key(r) for r in rows}           # zapomenout značky zpráv, které už v Odchozí nejsou
     sent, conns = 0, {}
     try:
         for row in rows:
+            key_sent = _sent_key(row)
+            if key_sent in marks:                   # už odešla dřív – jen ji odškrtnout, NEPOSÍLAT znovu
+                if _finish_sent(con, row, tries=20):
+                    marks.discard(key_sent); _save_sent_marks(marks)
+                continue
             try:
+                if sent and len(rows) > 5:
+                    time.sleep(MASS_PAUSE)          # větší dávka: zvolnit, ať Gmail odesílání nezablokuje
                 ident = get_identity(con, row["from_id"])
                 key = (ident["mode"], ident["smtp_host"], ident["smtp_port"], ident["smtp_user"] or ident["email"]) \
                     if ident and ident["mode"] == "smtp" else ("gmail",)
                 if key not in conns:
                     conns[key] = _smtp_connect(cfg, ident)
-                log(f"Odesílám: {row['subject']}  (od {ident['email'] if ident else cfg['email']})")
+                log(f"Odesílám {sent + 1}/{len(rows)}: {row['subject']}  (od {ident['email'] if ident else cfg['email']})")
                 msg = build_email(cfg, row, ident)
                 conns[key].send_message(msg)
-                if key != ("gmail",):       # cizí SMTP: kopii uložit i do Odeslané pošty tohoto účtu
-                    con.execute("INSERT INTO actions(kind,data) VALUES('append_sent',?)", (sqlite3.Binary(msg.as_bytes()),))
-                for p in json.loads(row["attachments"] or "[]") + [i["path"] for i in json.loads(row["inline"] or "[]")]:
-                    try: os.remove(p)
-                    except OSError: pass
-                if row["draft_label"] and row["draft_uid"]:
-                    con.execute("INSERT INTO actions(kind,label,uid) VALUES('delete',?,?)",
-                                (row["draft_label"], row["draft_uid"]))
-                con.execute("DELETE FROM outbox WHERE id=?", (row["id"],))
-                sent += 1
             except (ConnectionError, TimeoutError, socket.gaierror, smtplib.SMTPServerDisconnected) as e:
-                con.execute("UPDATE outbox SET error=? WHERE id=?", (str(e), row["id"])); con.commit()
+                try:
+                    con.execute("UPDATE outbox SET error=? WHERE id=?", (str(e), row["id"])); con.commit()
+                except sqlite3.OperationalError:
+                    pass
                 if not sent:
                     raise                       # bez připojení – zprávy zůstanou v Odchozí poště
+                continue
             except Exception as e:
                 log_error(f"Odeslání zprávy {row['subject']}", e)
-                con.execute("UPDATE outbox SET error=? WHERE id=?", (str(e), row["id"]))
-            con.commit()
+                try:
+                    con.execute("UPDATE outbox SET error=? WHERE id=?", (str(e), row["id"])); con.commit()
+                except sqlite3.OperationalError:
+                    pass
+                continue
+            # ---- zpráva ODEŠLA; od teď se nesmí poslat podruhé, ať se stane cokoli
+            sent += 1
+            marks.add(key_sent); _save_sent_marks(marks)
+            for p in json.loads(row["attachments"] or "[]") + [i["path"] for i in json.loads(row["inline"] or "[]")]:
+                try: os.remove(p)
+                except OSError: pass
+            if _finish_sent(con, row, msg.as_bytes() if key != ("gmail",) else None):
+                marks.discard(key_sent); _save_sent_marks(marks)
+            else:
+                log_error(f"Odškrtnutí odeslané zprávy {row['subject']}", RuntimeError("databáze je dlouho zaneprázdněná"))
     finally:
         for c in conns.values():
             try: c.quit()
@@ -1731,7 +2022,7 @@ def test_login(cfg):
 
 
 # ============================================================ odkazy mailto:
-MAILTO_PORT = 47219
+MAILTO_PORT = 47219 + ((sum(ord(c) * (i + 1) for i, c in enumerate(PROFILE)) % 400) + 1 if PROFILE else 0)
 
 
 def parse_mailto(url):
@@ -1899,7 +2190,145 @@ def flash_window(hwnd, count=3):
         pass
 
 
-STARTUP_LNK = os.path.join(os.environ.get("APPDATA", ""), r"Microsoft\Windows\Start Menu\Programs\Startup\Gmail Offline.lnk")
+STARTUP_LNK = os.path.join(os.environ.get("APPDATA", ""), r"Microsoft\Windows\Start Menu\Programs\Startup",
+                           f"Gmail Offline{TITLE_SUFFIX}.lnk")
+
+
+def _pythonw():
+    return sys.executable.replace("python.exe", "pythonw.exe")
+
+
+def profile_app_id(name):
+    """Označení aplikace pro Windows – stejné v okně i v zástupci, aby se okno ukázalo na připnuté ikoně."""
+    return f"GmailOffline.{name}"
+
+
+LNK_APPID_CS = r'''
+using System;
+using System.Runtime.InteropServices;
+[ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+public class GoShellLink {}
+[StructLayout(LayoutKind.Sequential, Pack = 4)]
+public struct GoPropertyKey { public Guid fmtid; public uint pid; }
+[StructLayout(LayoutKind.Explicit, Size = 24)]
+public struct GoPropVariant { [FieldOffset(0)] public ushort vt; [FieldOffset(8)] public IntPtr p; }
+[ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99")]
+public interface GoIPropertyStore {
+    [PreserveSig] int GetCount(out uint count);
+    [PreserveSig] int GetAt(uint index, out GoPropertyKey key);
+    [PreserveSig] int GetValue(ref GoPropertyKey key, out GoPropVariant value);
+    [PreserveSig] int SetValue(ref GoPropertyKey key, ref GoPropVariant value);
+    [PreserveSig] int Commit();
+}
+[ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("0000010b-0000-0000-C000-000000000046")]
+public interface GoIPersistFile {
+    [PreserveSig] int GetClassID(out Guid classId);
+    [PreserveSig] int IsDirty();
+    [PreserveSig] int Load([MarshalAs(UnmanagedType.LPWStr)] string file, uint mode);
+    [PreserveSig] int Save([MarshalAs(UnmanagedType.LPWStr)] string file, [MarshalAs(UnmanagedType.Bool)] bool remember);
+    [PreserveSig] int SaveCompleted([MarshalAs(UnmanagedType.LPWStr)] string file);
+    [PreserveSig] int GetCurFile([MarshalAs(UnmanagedType.LPWStr)] out string file);
+}
+public static class GoLnkAppId {
+    public static int Set(string lnk, string appId) {
+        object link = new GoShellLink();
+        int hr = ((GoIPersistFile)link).Load(lnk, 2);
+        if (hr != 0) return hr;
+        GoPropertyKey key = new GoPropertyKey();
+        key.fmtid = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"); key.pid = 5;
+        GoPropVariant value = new GoPropVariant();
+        value.vt = 31; value.p = Marshal.StringToCoTaskMemUni(appId);
+        hr = ((GoIPropertyStore)link).SetValue(ref key, ref value);
+        if (hr != 0) return hr;
+        hr = ((GoIPropertyStore)link).Commit();
+        if (hr != 0) return hr;
+        return ((GoIPersistFile)link).Save(lnk, true);
+    }
+}
+'''
+
+
+def profile_shortcut_script(name, script, folder, ico):
+    """PowerShell (pro -EncodedCommand): zástupce „Gmail Offline – název“ na ploše, s označením aplikace."""
+    def q(text):
+        return "'" + str(text).replace("'", "''") + "'"
+    lines = [
+        "$lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) " + q(f"Gmail Offline – {name}.lnk"),
+        "$s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)",
+        "$s.TargetPath = " + q(_pythonw()),
+        "$s.Arguments = " + q(f'"{script}" --profile {name}'),
+        "$s.WorkingDirectory = " + q(folder),
+        "$s.IconLocation = " + q(f"{ico},0"),
+        "$s.Description = " + q(f"Gmail Offline – {name}"),
+        "$s.Save()",
+        "try {",
+        "Add-Type -TypeDefinition @'",
+        LNK_APPID_CS.strip("\n"),
+        "'@",
+        "$hr = [GoLnkAppId]::Set($lnk, " + q(profile_app_id(name)) + ")",
+        "if ($hr -ne 0) { [Console]::Error.WriteLine('AppUserModelID: kod ' + $hr) }",
+        "} catch { [Console]::Error.WriteLine('AppUserModelID: ' + $_.Exception.Message) }",
+    ]
+    return base64.b64encode("\r\n".join(lines).encode("utf-16-le")).decode("ascii")
+
+
+def make_profile_shortcut(name):
+    """Vytvoří / obnoví zástupce dalšího účtu na ploše (barevná ikona + označení pro hlavní panel)."""
+    if os.name != "nt":
+        return False
+    script = os.path.abspath(sys.argv[0])
+    try:
+        done = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
+                               "-EncodedCommand",
+                               profile_shortcut_script(name, script, os.path.dirname(script), profile_icon(name))],
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), timeout=90,
+                              capture_output=True, text=True, errors="replace")
+        problem = (done.stderr or "").strip()
+        if done.returncode != 0 or (problem and "CLIXML" not in problem):
+            log_error(f"Zástupce účtu {name}", RuntimeError(f"powershell kód {done.returncode}: {problem[:600]}"))
+        return done.returncode == 0
+    except Exception as e:
+        log_error(f"Zástupce účtu {name}", e)
+        return False
+
+
+def refresh_profile_shortcuts():
+    """Po instalaci nové verze jednou obnoví zástupce všech dalších účtů (hlavní okno, na pozadí)."""
+    mark = os.path.join(DATA_DIR, "zastupci_verze.txt")
+    try:
+        with open(mark, encoding="utf-8") as f:
+            if f.read().strip() == VERZE:
+                return 0
+    except OSError:
+        pass
+    count = sum(1 for name in list_profiles() if make_profile_shortcut(name))
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        with open(mark, "w", encoding="utf-8") as f:
+            f.write(VERZE)
+    except OSError:
+        pass
+    return count
+
+
+def open_profile(name, make_shortcut=True, color=None):
+    """Spustí další účet v samostatném okně a (poprvé) mu vytvoří zástupce na ploše."""
+    name = clean_profile(name)
+    if not name:
+        return False
+    script = os.path.abspath(sys.argv[0])
+    folder = os.path.dirname(script)
+    if color in PROFILE_COLORS:
+        try:
+            os.makedirs(profile_dir(name), exist_ok=True)
+            with open(os.path.join(profile_dir(name), "barva.txt"), "w", encoding="utf-8") as f:
+                f.write(color)
+        except OSError as e:
+            log_error("Barva ikony dalšího účtu", e)
+    if make_shortcut and os.name == "nt":
+        make_profile_shortcut(name)
+    subprocess.Popen([_pythonw(), script, "--profile", name], cwd=folder or None)
+    return True
 
 
 def set_autostart(on):
@@ -1909,9 +2338,10 @@ def set_autostart(on):
         return
     script = os.path.abspath(sys.argv[0])
     exe = sys.executable.replace("python.exe", "pythonw.exe")
-    ico = os.path.join(os.path.dirname(script), "gmail_offline.ico")
+    ico = profile_icon(PROFILE)
+    profile_arg = f" --profile {PROFILE}" if PROFILE else ""
     ps = (f"$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{STARTUP_LNK}');"
-          f"$s.TargetPath='{exe}';$s.Arguments='\"{script}\" --minimized';$s.WorkingDirectory='{os.path.dirname(script)}';"
+          f"$s.TargetPath='{exe}';$s.Arguments='\"{script}\"{profile_arg} --minimized';$s.WorkingDirectory='{os.path.dirname(script)}';"
           f"$s.IconLocation='{ico},0';$s.Save()")
     subprocess.run(["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps],
                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), timeout=30)
@@ -2004,7 +2434,7 @@ from tkinter import font as tkfont
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title(f"{APP} {VERZE}")
+        self.title(f"{APP} {VERZE}{TITLE_SUFFIX}")
         self.geometry("1150x720")
         self.minsize(800, 500)
         self.cfg = load_cfg()
@@ -2040,6 +2470,8 @@ class App(tk.Tk):
         self._start_listener()
         self._want_full = False
         self._force_next = False
+        if not PROFILE:                          # v72: zástupci dalších účtů se po nové verzi obnoví sami
+            threading.Thread(target=refresh_profile_shortcuts, daemon=True).start()
         self._watcher = MailWatcher(lambda: self.cfg, lambda folders: self.q.put(("mail_changed", folders)))
         self._watcher.start()
         self.after(1200, lambda: enable_file_drop(self, self.open_attach))
@@ -2069,11 +2501,17 @@ class App(tk.Tk):
             self.iconphoto(True, self.img["new"])
         except tk.TclError:
             pass
+        if PROFILE and os.name == "nt":           # v70: další účet má vlastní barevnou ikonu okna i na hlavním panelu
+            try:
+                self.iconbitmap(default=profile_icon(PROFILE))
+            except tk.TclError:
+                pass
 
         # ---- nabídka jako v The Bat!
         mb = tk.Menu(self)
         m = tk.Menu(mb, tearoff=0)
         m.add_command(label="Nová zpráva\tCtrl+N", command=self.new_mail)
+        m.add_command(label="Hromadná zpráva (adresy z Excelu)…", command=lambda: MassMail(self))
         m.add_command(label="Vybrat všechny zprávy\tCtrl+A", command=self.select_all_messages)
         m.add_command(label="Přesunout vybrané do štítku…\tM", command=lambda: self.move_to_folder_dialog(False))
         m.add_command(label="Kopírovat vybrané do štítku…", command=lambda: self.move_to_folder_dialog(True))
@@ -2104,6 +2542,8 @@ class App(tk.Tk):
         m.add_command(label="Nastavení účtu…", command=self.open_settings)
         m.add_command(label="Odesílatelé (adresy Od:)…", command=lambda: Identities(self))
         m.add_command(label="Podpisy…", command=lambda: Signatures(self))
+        m.add_separator()
+        m.add_command(label="Další účet v novém okně…", command=self.open_other_account)
         mb.add_cascade(label="Účet", menu=m)
         m = tk.Menu(mb, tearoff=0)
         self.lock_geo = tk.BooleanVar(value=bool(self.cfg.get("lock_geometry")))
@@ -2114,6 +2554,7 @@ class App(tk.Tk):
         m.add_separator()
         self.opt_notify = tk.BooleanVar(value=self.cfg.get("notify", True) is not False)
         self.opt_tray = tk.BooleanVar(value=bool(self.cfg.get("close_to_tray")))
+        self.opt_taskbar = tk.BooleanVar(value=bool(self.cfg.get("close_to_taskbar")))
         self.opt_autostart = tk.BooleanVar(value=os.path.exists(STARTUP_LNK))
         m.add_checkbutton(label="Oznámení o nové poště", variable=self.opt_notify,
                           command=lambda: self._set_opt("notify", self.opt_notify.get()))
@@ -2125,8 +2566,10 @@ class App(tk.Tk):
         m.add_cascade(label="🔕 Nerušit", menu=dnd_menu)
         m.add_command(label="Sloupce… (zobrazit / schovat)", command=lambda: self._columns_menu().tk_popup(
             self.winfo_pointerx(), self.winfo_pointery()))
+        m.add_checkbutton(label="Při zavření okna jen sbalit na lištu (ikona ukazuje nepřečtené)", variable=self.opt_taskbar,
+                          command=lambda: self._set_close_mode("close_to_taskbar"))
         m.add_checkbutton(label="Při zavření okna jen skrýt k hodinám (hlídat poštu dál)", variable=self.opt_tray,
-                          command=lambda: self._set_opt("close_to_tray", self.opt_tray.get()))
+                          command=lambda: self._set_close_mode("close_to_tray"))
         m.add_checkbutton(label="Spouštět po přihlášení do Windows", variable=self.opt_autostart,
                           command=self._toggle_autostart)
         mb.add_cascade(label="Zobrazit", menu=m)
@@ -2957,6 +3400,9 @@ class App(tk.Tk):
     def on_close(self):
         if not self.cfg.get("lock_geometry"):
             self.save_window(quiet=True)
+        if self.cfg.get("close_to_taskbar"):
+            self.iconify()                               # v73: okno zmizí, ikona na liště zůstane a ukazuje nepřečtené
+            return
         if self.cfg.get("close_to_tray") and self.tray:
             self.withdraw()                              # program běží dál u hodin
             return
@@ -3029,6 +3475,18 @@ class App(tk.Tk):
     def _set_opt(self, key, val):
         self.cfg[key] = bool(val); save_cfg(self.cfg)
 
+    def _set_close_mode(self, changed):
+        """Sbalit na lištu a skrýt k hodinám se navzájem vylučují."""
+        if changed == "close_to_taskbar" and self.opt_taskbar.get():
+            self.opt_tray.set(False)
+        elif changed == "close_to_tray" and self.opt_tray.get():
+            self.opt_taskbar.set(False)
+        self.cfg["close_to_taskbar"] = bool(self.opt_taskbar.get())
+        self.cfg["close_to_tray"] = bool(self.opt_tray.get())
+        save_cfg(self.cfg)
+        if self.opt_taskbar.get():
+            self.status.set("Křížek teď okno jen sbalí na lištu. Program úplně ukončíte přes Zpráva → Konec.")
+
     def _toggle_autostart(self):
         try:
             set_autostart(self.opt_autostart.get())
@@ -3061,7 +3519,9 @@ class App(tk.Tk):
         except Exception:
             self.tray = None
         self.update_unread()
-        if "--minimized" in sys.argv and self.tray:
+        if "--minimized" in sys.argv and self.cfg.get("close_to_taskbar"):
+            self.iconify()
+        elif "--minimized" in sys.argv and self.tray:
             self.withdraw()
 
     def unread_count(self):
@@ -3082,7 +3542,7 @@ class App(tk.Tk):
         if n == self._last_unread:
             return
         self._last_unread = n
-        self.title(f"({n}) {APP} {VERZE}" if n else f"{APP} {VERZE}")
+        self.title(f"({n}) {APP} {VERZE}{TITLE_SUFFIX}" if n else f"{APP} {VERZE}{TITLE_SUFFIX}")
         try:
             if self.badge: self.badge.set(n)
         except Exception as e:
@@ -3960,6 +4420,54 @@ class App(tk.Tk):
         elif tries < 60:
             self.after(5000, lambda: self._after_sent(tries + 1))
 
+    def open_other_account(self):
+        """v69: další účet Gmail = další okno programu s vlastními daty."""
+        win = tk.Toplevel(self); win.title("Další účet v novém okně"); win.transient(self); win.resizable(False, False)
+        frm = ttk.Frame(win, padding=14); frm.pack(fill="both", expand=True)
+        ttk.Label(frm, wraplength=420, justify="left", text=(
+            "Každý další účet běží ve vlastním okně s vlastním nastavením a vlastní poštou. "
+            "Na ploše mu vznikne zástupce „Gmail Offline – název“.")).grid(row=0, column=0, columnspan=2, sticky="w")
+        existing = list_profiles()
+        v_name = tk.StringVar()
+        row = 1
+        if existing:
+            ttk.Label(frm, text="Už založené účty:").grid(row=row, column=0, sticky="nw", pady=(10, 0))
+            box = ttk.Frame(frm); box.grid(row=row, column=1, sticky="w", pady=(10, 0))
+            for name in existing:
+                ttk.Button(box, text=f"Otevřít „{name}“",
+                           command=lambda n=name: (open_profile(n, make_shortcut=False), win.destroy())).pack(anchor="w", pady=1)
+            row += 1
+        ttk.Label(frm, text="Nový účet – krátký název:").grid(row=row, column=0, sticky="w", pady=(12, 0))
+        entry = ttk.Entry(frm, textvariable=v_name, width=24); entry.grid(row=row, column=1, sticky="w", pady=(12, 0))
+        ttk.Label(frm, foreground="#666", text="např. alie nebo podpora (bez mezer)").grid(row=row + 1, column=1, sticky="w")
+        ttk.Label(frm, text="Barva ikony:").grid(row=row + 2, column=0, sticky="w", pady=(10, 0))
+        v_color = tk.StringVar(value="red")
+        colors = ttk.Frame(frm); colors.grid(row=row + 2, column=1, sticky="w", pady=(10, 0))
+        for key, label in PROFILE_COLORS.items():
+            ttk.Radiobutton(colors, text=label, value=key, variable=v_color).pack(side="left", padx=(0, 8))
+        ttk.Label(frm, foreground="#666", wraplength=420, justify="left", text=(
+            "Barvu už založeného účtu změníte tak, že sem napíšete jeho název, vyberete barvu a potvrdíte. "
+            "Okno toho účtu předtím zavřete.")).grid(row=row + 3, column=0, columnspan=2, sticky="w", pady=(6, 0))
+
+        def create(_e=None):
+            name = clean_profile(v_name.get())
+            if not name:
+                messagebox.showwarning(APP, "Napište krátký název účtu, například alie.", parent=win); return
+            if name == PROFILE:
+                messagebox.showinfo(APP, "Tento účet je právě otevřený v tomto okně.", parent=win); return
+            open_profile(name, color=v_color.get())
+            win.destroy()
+            messagebox.showinfo(APP, f"Otevírá se nové okno „{APP} – {name}“.\n\n"
+                                     "V něm vyplňte v Nastavení e-mail a heslo pro aplikace toho účtu.\n"
+                                     f"Příště ho spustíte zástupcem „Gmail Offline – {name}“ na ploše.")
+        btn = ttk.Frame(frm); btn.grid(row=row + 4, column=0, columnspan=2, sticky="e", pady=(14, 0))
+        ttk.Button(btn, text="Vytvořit a otevřít", style="Accent.TButton", command=create).pack(side="right")
+        ttk.Button(btn, text="Zavřít", command=win.destroy).pack(side="right", padx=6)
+        win.bind("<Return>", create); win.bind("<Escape>", lambda e: win.destroy())
+        win.update_idletasks()
+        win.geometry(f"+{self.winfo_rootx() + 80}+{self.winfo_rooty() + 80}")
+        entry.focus_set()
+
     def sync_now(self):
         """Ruční synchronizace: projde proti Gmailu všechny složky, žádnou nepřeskočí."""
         if self.busy:
@@ -3987,7 +4495,7 @@ class App(tk.Tk):
             log = lambda t: self.q.put(("status", t))
             msgs = []
             try:
-                n = send_outbox(cfg, log)
+                n = send_outbox(cfg, log, wait=False)
                 if n:
                     msgs.append(f"odesláno {n}")
             except Exception as e:
@@ -4281,6 +4789,327 @@ class App(tk.Tk):
             messagebox.showinfo(APP, "Štítky se načtou po první synchronizaci. Nejdřív vyplňte Nastavení a klikněte na Synchronizovat.")
             return
         Labels(self, select if select and select not in (OUTBOX, "ACCOUNT") and self._label(select) else None)
+
+
+class MassMail(tk.Toplevel):
+    """v65: hromadná zpráva – adresy a oslovení z Excelu, jeden text, každý příjemce dostane vlastní e-mail."""
+    NONE = "(žádný)"
+
+    def __init__(self, app):
+        super().__init__(app)
+        self.app = app
+        self.title("Hromadná zpráva")
+        self.rows, self.headers, self.has_header = [], [], False
+        self.records, self.attachments = [], []
+        self.id_map = {ident_label(r): r["id"] for r in identities(app.con)}
+        self.v_email, self.v_salut = tk.StringVar(), tk.StringVar(value=self.NONE)
+        self.v_from = tk.StringVar(value=next(iter(self.id_map), ""))
+        self.v_subject = tk.StringVar()
+        self.v_fallback = tk.StringVar(value="Dobrý den")
+        self.v_info = tk.StringVar(value="Zatím nejsou načtené žádné adresy.")
+        self.v_att = tk.StringVar(value="bez přílohy")
+
+        bottom = ttk.Frame(self, padding=(10, 6, 10, 10)); bottom.pack(side="bottom", fill="x")
+        self.btn_send = ttk.Button(bottom, text="Odeslat všem", style="Accent.TButton", command=self._send_all)
+        self.btn_send.pack(side="right")
+        ttk.Button(bottom, text="Zavřít", command=self.destroy).pack(side="right", padx=6)
+        ttk.Button(bottom, text="Zkouška: poslat jen mně", command=self._send_test).pack(side="left")
+        ttk.Button(bottom, text="Náhled pro vybraného", command=self._preview).pack(side="left", padx=6)
+
+        top = ttk.Frame(self, padding=(10, 10, 10, 4)); top.pack(side="top", fill="x")
+        ttk.Label(top, text="1. Příjemci", font=("Segoe UI", 10, "bold")).grid(row=0, column=0, sticky="w", columnspan=4)
+        ttk.Button(top, text="Načíst z Excelu / CSV…", command=self._load_file).grid(row=1, column=0, sticky="w", pady=4)
+        ttk.Button(top, text="Vložit ze schránky", command=self._load_clipboard).grid(row=1, column=1, sticky="w", padx=6)
+        ttk.Label(top, textvariable=self.v_info).grid(row=1, column=2, columnspan=2, sticky="w", padx=6)
+        ttk.Label(top, text="Sloupec s e-mailem:").grid(row=2, column=0, sticky="w")
+        self.om_email = ttk.OptionMenu(top, self.v_email, ""); self.om_email.grid(row=2, column=1, sticky="w", padx=6)
+        ttk.Label(top, text="Sloupec s oslovením:").grid(row=2, column=2, sticky="e")
+        self.om_salut = ttk.OptionMenu(top, self.v_salut, self.NONE); self.om_salut.grid(row=2, column=3, sticky="w", padx=6)
+
+        lst = ttk.Frame(self, padding=(10, 0)); lst.pack(side="top", fill="x")
+        self.tree = ttk.Treeview(lst, columns=("email", "osloveni"), show="headings", height=6, selectmode="browse")
+        self.tree.heading("email", text="E-mail"); self.tree.heading("osloveni", text="Oslovení")
+        self.tree.column("email", width=300); self.tree.column("osloveni", width=380)
+        sb = ttk.Scrollbar(lst, orient="vertical", command=self.tree.yview)
+        self.tree.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y"); self.tree.pack(side="left", fill="x", expand=True)
+
+        edit = ttk.Frame(self, padding=(10, 4, 10, 0)); edit.pack(side="top", fill="x")
+        ttk.Button(edit, text="Přidat příjemce…", command=self._add_person).pack(side="left")
+        ttk.Button(edit, text="Upravit…", command=self._edit_person).pack(side="left", padx=6)
+        ttk.Button(edit, text="Odebrat", command=self._remove_person).pack(side="left")
+        ttk.Label(edit, text="Pár adres můžete napsat ručně. Dvojklik na řádek = upravit oslovení.",
+                  foreground="#666").pack(side="left", padx=10)
+        self.tree.bind("<Double-1>", lambda e: self._edit_person())
+        self.tree.bind("<Delete>", lambda e: self._remove_person())
+
+        form = ttk.Frame(self, padding=(10, 8, 10, 0)); form.pack(side="top", fill="x")
+        ttk.Label(form, text="2. Zpráva", font=("Segoe UI", 10, "bold")).grid(row=0, column=0, sticky="w", columnspan=4)
+        ttk.Label(form, text="Od:").grid(row=1, column=0, sticky="w", pady=2)
+        ttk.OptionMenu(form, self.v_from, self.v_from.get(), *self.id_map).grid(row=1, column=1, sticky="w", columnspan=3)
+        ttk.Label(form, text="Předmět:").grid(row=2, column=0, sticky="w", pady=2)
+        ttk.Entry(form, textvariable=self.v_subject).grid(row=2, column=1, columnspan=3, sticky="ew")
+        ttk.Button(form, text="Vložit {osloveni}", command=lambda: self._insert("{osloveni}")).grid(row=3, column=1, sticky="w", pady=4)
+        ttk.Label(form, text="Když oslovení chybí, napsat:").grid(row=3, column=2, sticky="e")
+        ttk.Entry(form, textvariable=self.v_fallback, width=22).grid(row=3, column=3, sticky="w", padx=6)
+        ttk.Button(form, text="Přidat přílohu…", command=self._add_att).grid(row=4, column=1, sticky="w")
+        ttk.Button(form, text="Odebrat přílohy", command=self._clear_att).grid(row=4, column=2, sticky="w", padx=6)
+        ttk.Label(form, textvariable=self.v_att).grid(row=4, column=3, sticky="w")
+        form.columnconfigure(3, weight=1)
+
+        body = ttk.Frame(self, padding=(10, 6, 10, 0)); body.pack(side="top", fill="both", expand=True)
+        self.text = tk.Text(body, wrap="word", height=10, undo=True, font=("Segoe UI", 10))
+        sb2 = ttk.Scrollbar(body, orient="vertical", command=self.text.yview)
+        self.text.configure(yscrollcommand=sb2.set)
+        sb2.pack(side="right", fill="y"); self.text.pack(side="left", fill="both", expand=True)
+        signature = signature_for(app.con, "INBOX")
+        self.text.insert("1.0", "{osloveni},\n\n\n" + (("\n" + signature) if signature else ""))
+        self.text.mark_set("insert", "3.0")
+        menu = tk.Menu(self, tearoff=0)
+        menu.add_command(label="Vyjmout", command=lambda: self.text.event_generate("<<Cut>>"))
+        menu.add_command(label="Kopírovat", command=lambda: self.text.event_generate("<<Copy>>"))
+        menu.add_command(label="Vložit", command=self._paste)
+        self.text.bind("<Button-3>", lambda e: menu.tk_popup(e.x_root, e.y_root))
+
+        self.v_email.trace_add("write", lambda *a: self._rebuild())
+        self.v_salut.trace_add("write", lambda *a: self._rebuild())
+        self.update_idletasks()
+        w = min(max(self.winfo_reqwidth(), 780), self.winfo_screenwidth() - 80)
+        h = min(max(self.winfo_reqheight(), 640), self.winfo_screenheight() - 120)
+        self.geometry(f"{w}x{h}")
+        self.minsize(640, 480)
+
+    # ---------------------------------------------------------------- příjemci
+    def _load_file(self):
+        path = filedialog.askopenfilename(parent=self, title="Soubor s adresami",
+                                          filetypes=[("Excel a CSV", "*.xlsx *.xlsm *.csv *.txt"), ("Všechny soubory", "*.*")])
+        if not path:
+            return
+        try:
+            rows = read_table(path)
+        except Exception as e:
+            messagebox.showerror(APP, f"Soubor se nepodařilo načíst.\n\n{e}", parent=self); return
+        self._set_rows(rows)
+
+    def _load_clipboard(self):
+        try:
+            text = self.clipboard_get()
+        except tk.TclError:
+            text = ""
+        if not text.strip():
+            messagebox.showinfo(APP, "Schránka je prázdná. V Excelu označte buňky s adresami a oslovením "
+                                     "a stiskněte Ctrl+C.", parent=self); return
+        self._set_rows(parse_table_text(text))
+
+    def _set_rows(self, rows):
+        has_header, headers, e_idx, s_idx = detect_columns(rows)
+        if e_idx < 0:
+            messagebox.showwarning(APP, "V načtených datech jsem nenašel žádnou e-mailovou adresu.", parent=self); return
+        if self.records and not messagebox.askyesno(
+                APP, f"V seznamu už je {len(self.records)} příjemců. Nahradit je nově načtenými?", parent=self):
+            return
+        self.rows, self.has_header, self.headers = rows, has_header, headers
+        self._set_columns(headers[e_idx], headers[s_idx] if s_idx >= 0 else self.NONE)
+
+    def _set_columns(self, email_name, salut_name):
+        for om, var, extra in ((self.om_email, self.v_email, []), (self.om_salut, self.v_salut, [self.NONE])):
+            menu = om["menu"]; menu.delete(0, "end")
+            for name in extra + self.headers:
+                menu.add_command(label=name, command=lambda n=name, v=var: v.set(n))
+        self._loading = True
+        self.v_email.set(email_name)
+        self.v_salut.set(salut_name)
+        self._loading = False
+        self._rebuild()
+
+    # ---------------------------------------------------------------- ruční úpravy příjemců
+    def _columns_for_edit(self):
+        """Zajistí tabulku se sloupcem pro e-mail i oslovení; vrátí jejich pořadí."""
+        if not self.rows:
+            self.headers, self.has_header = ["E-mail", "Oslovení"], True
+            self.rows = [list(self.headers)]
+            self._set_columns("E-mail", "Oslovení")
+        e_idx = self.headers.index(self.v_email.get())
+        if self.v_salut.get() not in self.headers:
+            name = "Oslovení" if "Oslovení" not in self.headers else "Oslovení 2"
+            self.headers.append(name)
+            if self.has_header:
+                self.rows[0] = self.rows[0] + [""] * (len(self.headers) - 1 - len(self.rows[0])) + [name]
+            self._set_columns(self.v_email.get(), name)
+        return e_idx, self.headers.index(self.v_salut.get())
+
+    def _ask_person(self, title, email="", salutation=""):
+        win = tk.Toplevel(self); win.title(title); win.transient(self); win.resizable(False, False)
+        v_e, v_s, result = tk.StringVar(value=email), tk.StringVar(value=salutation), []
+        frm = ttk.Frame(win, padding=12); frm.pack(fill="both", expand=True)
+        ttk.Label(frm, text="E-mail:").grid(row=0, column=0, sticky="w", pady=3)
+        e1 = ttk.Entry(frm, textvariable=v_e, width=46); e1.grid(row=0, column=1, sticky="ew")
+        ttk.Label(frm, text="Oslovení:").grid(row=1, column=0, sticky="w", pady=3)
+        e2 = ttk.Entry(frm, textvariable=v_s, width=46); e2.grid(row=1, column=1, sticky="ew")
+        ttk.Label(frm, text="např. Vážený pane Nováku", foreground="#666").grid(row=2, column=1, sticky="w")
+
+        def ok(_e=None):
+            m = MASS_EMAIL_RE.search(v_e.get())
+            if not m:
+                messagebox.showwarning(APP, "Napište platnou e-mailovou adresu.", parent=win); return
+            result.append((m.group(0), v_s.get().strip())); win.destroy()
+        btn = ttk.Frame(frm); btn.grid(row=3, column=0, columnspan=2, sticky="e", pady=(10, 0))
+        ttk.Button(btn, text="Uložit", style="Accent.TButton", command=ok).pack(side="right")
+        ttk.Button(btn, text="Zrušit", command=win.destroy).pack(side="right", padx=6)
+        win.bind("<Return>", ok); win.bind("<Escape>", lambda e: win.destroy())
+        win.update_idletasks()
+        win.geometry(f"+{self.winfo_rootx() + 60}+{self.winfo_rooty() + 80}")
+        (e2 if email else e1).focus_set()
+        win.grab_set(); self.wait_window(win)
+        return result[0] if result else None
+
+    def _add_person(self):
+        got = self._ask_person("Přidat příjemce")
+        if not got:
+            return
+        if any(r["email"].lower() == got[0].lower() for r in self.records):
+            messagebox.showinfo(APP, f"Adresa {got[0]} už v seznamu je.", parent=self); return
+        e_idx, s_idx = self._columns_for_edit()
+        row = [""] * len(self.headers)
+        row[e_idx], row[s_idx] = got
+        self.rows.append(row)
+        self._rebuild()
+        last = str(len(self.records) - 1)
+        if self.tree.exists(last):
+            self.tree.selection_set(last); self.tree.see(last)
+
+    def _edit_person(self):
+        sel = self.tree.selection()
+        if not sel:
+            messagebox.showinfo(APP, "Nejdřív v seznamu klikněte na příjemce.", parent=self); return
+        rec = self.records[int(sel[0])]
+        got = self._ask_person("Upravit příjemce", rec["email"], rec["osloveni"])
+        if not got:
+            return
+        e_idx, s_idx = self._columns_for_edit()
+        row = self.rows[rec["row"]]
+        row += [""] * (len(self.headers) - len(row))
+        row[e_idx], row[s_idx] = got
+        self._rebuild()
+        if self.tree.exists(sel[0]):
+            self.tree.selection_set(sel[0]); self.tree.see(sel[0])
+
+    def _remove_person(self):
+        sel = self.tree.selection()
+        if not sel:
+            return
+        del self.rows[self.records[int(sel[0])]["row"]]
+        self._rebuild()
+
+    def _rebuild(self):
+        if getattr(self, "_loading", False):
+            return
+        e_idx = self.headers.index(self.v_email.get()) if self.v_email.get() in self.headers else -1
+        s_idx = self.headers.index(self.v_salut.get()) if self.v_salut.get() in self.headers else -1
+        self.records, skipped = mass_records(self.rows, self.has_header, self.headers, e_idx, s_idx)
+        self.tree.delete(*self.tree.get_children())
+        for i, rec in enumerate(self.records):
+            self.tree.insert("", "end", iid=str(i), values=(rec["email"], rec["osloveni"]))
+        info = f"Příjemců: {len(self.records)}"
+        if skipped:
+            info += f"   (vynecháno řádků: {len(skipped)} – např. řádek {skipped[0][0]}: {skipped[0][1]})"
+        self.v_info.set(info)
+        self.btn_send.configure(text=f"Odeslat všem ({len(self.records)})")
+
+    # ---------------------------------------------------------------- zpráva
+    def _insert(self, what):
+        self.text.insert("insert", what); self.text.focus_set()
+
+    def _paste(self):
+        try:
+            self.text.insert("insert", self.clipboard_get())
+        except tk.TclError:
+            pass
+
+    def _add_att(self):
+        paths = filedialog.askopenfilenames(parent=self, title="Příloha pro všechny příjemce")
+        if not paths:
+            return
+        prepared, skipped = prepare_attachments(list(paths))
+        self.attachments += prepared
+        self._show_att()
+
+    def _clear_att(self):
+        for p in self.attachments:
+            try: os.remove(p)
+            except OSError: pass
+        self.attachments = []
+        self._show_att()
+
+    def _show_att(self):
+        names = [os.path.basename(p).split("__", 1)[-1] for p in self.attachments]
+        self.v_att.set(", ".join(names) if names else "bez přílohy")
+
+    def _content(self):
+        subject, body = self.v_subject.get().strip(), self.text.get("1.0", "end-1c").rstrip() + "\n"
+        if not subject:
+            messagebox.showwarning(APP, "Vyplňte předmět zprávy.", parent=self); return None
+        if not body.strip():
+            messagebox.showwarning(APP, "Napište text zprávy.", parent=self); return None
+        return subject, body
+
+    def _preview(self):
+        if not self.records:
+            messagebox.showinfo(APP, "Nejdřív načtěte příjemce.", parent=self); return
+        sel = self.tree.selection()
+        rec = self.records[int(sel[0])] if sel else self.records[0]
+        fallback = self.v_fallback.get().strip()
+        win = tk.Toplevel(self); win.title("Náhled – " + rec["email"]); win.geometry("640x480")
+        t = tk.Text(win, wrap="word", font=("Segoe UI", 10)); t.pack(fill="both", expand=True)
+        t.insert("1.0", f"Od: {self.v_from.get()}\nKomu: {rec['email']}\n"
+                        f"Předmět: {merge_text(self.v_subject.get(), rec, fallback)}\n" + "—" * 40 + "\n"
+                        + merge_text(self.text.get("1.0", "end-1c"), rec, fallback))
+        t.configure(state="disabled")
+
+    def _queue(self, records):
+        content = self._content()
+        if not content:
+            return 0
+        try:
+            n = queue_mass_mail(self.app.con, records, content[0], content[1], self.id_map.get(self.v_from.get(), 0),
+                                self.attachments, self.v_fallback.get().strip() or "Dobrý den")
+        except sqlite3.OperationalError:
+            self.app.con.rollback()
+            messagebox.showinfo(APP, "Právě probíhá synchronizace. Zkuste to za chvíli.", parent=self); return 0
+        self.app.refresh_labels()
+        self.app.send_now()
+        return n
+
+    def _send_test(self):
+        me = self.app.cfg.get("email")
+        if not me:
+            return
+        sel = self.tree.selection()
+        base = self.records[int(sel[0])] if sel else (self.records[0] if self.records else {"osloveni": "", "fields": {}})
+        if self._queue([dict(base, email=me)]):
+            messagebox.showinfo(APP, f"Zkušební zpráva odchází na {me}.\nPodívejte se, jak vypadá, a potom teprve "
+                                     "odešlete všem.", parent=self)
+
+    def _send_all(self):
+        if not self.records:
+            messagebox.showinfo(APP, "Nejdřív načtěte příjemce.", parent=self); return
+        n = len(self.records)
+        if n > MASS_LIMIT:
+            messagebox.showwarning(APP, f"V jedné dávce lze odeslat nejvýše {MASS_LIMIT} zpráv (limit Gmailu "
+                                        f"na den). Seznam má {n} příjemců – rozdělte ho.", parent=self); return
+        if not self._content():
+            return
+        minutes = max(1, round(n * (MASS_PAUSE + 1) / 60))
+        if not messagebox.askyesno(APP, f"Odeslat zprávu „{self.v_subject.get().strip()}“ {n} příjemcům?\n\n"
+                                        f"Od: {self.v_from.get()}\nKaždý dostane vlastní e-mail, ostatní adresy "
+                                        f"neuvidí.\nOdesílání potrvá asi {minutes} min a nejde vzít zpět.", parent=self):
+            return
+        sent = self._queue(self.records)
+        if sent:
+            self._clear_att()
+            messagebox.showinfo(APP, f"{sent} zpráv je v Odchozí poště a postupně odchází.\n"
+                                     "Program nechte spuštěný, dokud se Odchozí pošta nevyprázdní.", parent=self.app)
+            self.destroy()
 
 
 class Compose(tk.Toplevel):
@@ -6281,10 +7110,18 @@ class ReminderList(tk.Toplevel):
 if __name__ == "__main__":
     mailto = next((a for a in sys.argv[1:] if a.lower().startswith("mailto:")), None)
     attach_paths = sys.argv[sys.argv.index("--attach") + 1:] if "--attach" in sys.argv else []
+    if "--profile" in attach_paths:
+        del attach_paths[attach_paths.index("--profile"):attach_paths.index("--profile") + 2]
     if mailto and pass_to_running(mailto):
         sys.exit(0)                          # odkaz převzalo už běžící okno
     if attach_paths and hand_over_attachments(attach_paths):
         sys.exit(0)                          # soubory převzalo už běžící okno
+    if PROFILE and os.name == "nt":              # vlastní tlačítko na hlavním panelu (jinak by se okna účtů slila do jednoho)
+        try:
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(profile_app_id(PROFILE))
+        except Exception:
+            pass
     try:
         app = App()
         if mailto:

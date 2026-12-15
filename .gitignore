@@ -1,0 +1,12 @@
+# Nikdy nenahrávat data programu – obsahují heslo a poštu
+GmailOffline/
+*.db
+*.db-wal
+*.db-shm
+config.json
+nastaveni.json
+chyba.log
+zaloha*/
+*.zip
+__pycache__/
+*.pyc

@@ -17,6 +17,9 @@ Program vznikl na zadání Michala Opletala. **Veškerý kód vytvořila AI Clau
 - automatické mazání starých zpráv podle složky (ve výchozím stavu vypnuto)
 - překlad zpráv přes Mistral (nepovinné, vlastní API klíč)
 - odeslání souboru pravým tlačítkem z Průzkumníka
+- hromadná zpráva: adresy a oslovení z Excelu (xlsx, csv, schránka) nebo ručně, každý příjemce dostane vlastní e-mail
+- další účet Gmail v samostatném okně s vlastní barevnou ikonou (Účet → Další účet v novém okně…)
+- po zavření okna může zůstat na hlavním panelu ikona s počtem nepřečtených
 
 ## Co potřebujete
 

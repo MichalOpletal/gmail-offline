@@ -1,4 +1,4 @@
-﻿Gmail Offline v64
+﻿Gmail Offline v73
 Program vznikl na zadání Michala Opletala; veškerý kód vytvořila AI Claude od společnosti Anthropic.
 Volně šiřitelný pod licencí MIT (soubor LICENSE), bez záruky.
 
@@ -285,3 +285,50 @@ Nastavení si program pamatuje. „Zobrazit všechny sloupce“ vrátí vše zp�
 
 (v64) Oprava: po přesunu zpráv do jiné složky se mohla zastavit synchronizace s hlášením
       „UID command error: BAD Could not parse command“ (chyba od verze v59).
+
+(v65) HROMADNÁ ZPRÁVA – nabídka Zpráva → Hromadná zpráva (adresy z Excelu)…
+      1. Příjemci: „Načíst z Excelu / CSV…“ (soubor .xlsx nebo .csv), nebo v Excelu označte buňky,
+         Ctrl+C a v programu „Vložit ze schránky“. Stačí dva sloupce: e-mail a oslovení.
+         Program sloupce pozná sám; dají se změnit ve výběru nad seznamem.
+      2. Zpráva: odesílatel, předmět a text. Kam napíšete {osloveni}, tam se každému doplní jeho
+         oslovení. Stejně jde použít název kteréhokoli sloupce, např. {Firma}.
+      3. „Zkouška: poslat jen mně“ pošle jednu zprávu na vaši adresu. „Odeslat všem“ pošle každému
+         příjemci vlastní e-mail (ostatní adresy nevidí). Nejvýše 500 příjemců v jedné dávce.
+      Zprávy odcházejí postupně z Odchozí pošty; program nechte spuštěný, dokud se nevyprázdní.
+
+(v66) Hromadná zpráva – ruční příjemci: pod seznamem jsou tlačítka „Přidat příjemce…“, „Upravit…“
+      a „Odebrat“. Pár adres s oslovením tak napíšete přímo v okně, bez Excelu. Dvojklik na řádek
+      otevře úpravu oslovení; klávesa Delete příjemce odebere. Jde to kombinovat s načteným seznamem.
+
+(v67) Oprava: když program zrovna stahoval poštu, mohla odeslaná zpráva zůstat v Odchozí poště
+      (a odejít podruhé) a odeslaný koncept zůstal v Gmailu. Odeslaná zpráva se teď odškrtne vždy
+      a koncept se po odeslání přesune v Gmailu do Koše.
+
+(v68) Přeposílaná pošta z jiné adresy: odpověď se sama nastaví na odesílatele, na jehož adresu zpráva
+      původně přišla (pole Komu má přednost před adresou hlavní schránky). Adresa musí být přidaná
+      v Nastavení → Odesílatelé.
+
+(v69) DALŠÍ ÚČET V SAMOSTATNÉM OKNĚ – nabídka Účet → Další účet v novém okně…
+      Napíšete krátký název (např. alie) a program otevře druhé okno „Gmail Offline – alie“ s vlastním
+      nastavením, vlastní poštou a vlastním zástupcem na ploše. V novém okně vyplníte v Nastavení e-mail
+      a heslo pro aplikace toho účtu. Okna na sobě nezávisí a mohou běžet současně.
+      Odkazy mailto: a „Odeslat e-mailem“ z Průzkumníka otevírá vždy hlavní účet.
+      Po instalaci nové verze se spustí jen hlavní okno; další účet spusťte jeho zástupcem na ploše.
+
+(v70) Barevná ikona dalšího účtu: v okně Účet → Další účet v novém okně… vyberete barvu ikony
+      (červená, oranžová, zelená, fialová). Barevná je ikona na ploše, v okně i na hlavním panelu,
+      takže účty od sebe na první pohled rozeznáte. Barvu už založeného účtu změníte tak, že do
+      stejného okna napíšete jeho název, vyberete barvu a potvrdíte (okno účtu předtím zavřete).
+
+(v71) Další účet na hlavním panelu: zástupce „Gmail Offline – název“ z plochy si připněte na hlavní
+      panel (pravé tlačítko na zástupci → Zobrazit další možnosti → Připnout na hlavní panel).
+      Účet pak spouštíte přímo odtud. Windows nedovolují, aby se program na panel připnul sám.
+      U účtu založeného ve starší verzi nejdřív zástupce obnovte: Účet → Další účet v novém okně…,
+      napište jeho název a potvrďte.
+
+(v72) Po instalaci nové verze se zástupci dalších účtů na ploše obnoví sami (barevná ikona a označení
+      pro hlavní panel). Instalátor sám zavře všechna běžící okna Gmail Offline, i dalších účtů.
+
+(v73) Zobrazit → „Při zavření okna jen sbalit na lištu (ikona ukazuje nepřečtené)“: křížek okno jen
+      sbalí, ikona na hlavním panelu zůstane a ukazuje počet nepřečtených zpráv. Kliknutím na ikonu
+      okno znovu otevřete. Úplné ukončení: Zpráva → Konec. Nastavuje se pro každý účet zvlášť.

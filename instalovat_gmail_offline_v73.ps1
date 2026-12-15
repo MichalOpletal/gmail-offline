@@ -1,4 +1,4 @@
-﻿# Gmail Offline v64 – instalace jako běžná aplikace Windows (bez nepodepsaného .exe)
+﻿# Gmail Offline v73 – instalace jako běžná aplikace Windows (bez nepodepsaného .exe)
 # Spuštění: dvojklik na Instalovat.bat ve stejné složce
 $ErrorActionPreference = "Stop"
 $zdroj = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -29,11 +29,18 @@ Write-Host "Doinstalovávám knihovnu Pillow (obrázky přes Ctrl+V, ikona u hod
 if ($LASTEXITCODE -ne 0) { Write-Host "Pillow se nepodařilo nainstalovat – vkládání výstřižků nebude fungovat, zbytek programu ano." -ForegroundColor Yellow }
 
 Krok "2/5 Kopíruji program"
-Get-Process pythonw -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like "*gmail_klient*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+# zavřít všechna běžící okna Gmail Offline (hlavní účet i další účty), jinak by dál běžela stará verze
+try {
+    Get-CimInstance Win32_Process -Filter "Name='pythonw.exe' OR Name='python.exe'" -ErrorAction Stop |
+        Where-Object { $_.CommandLine -like "*gmail_klient*" } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    Start-Sleep -Seconds 1
+} catch { Write-Host "Běžící okna se nepodařilo zavřít automaticky – zavřete je prosím ručně." -ForegroundColor Yellow }
 New-Item -ItemType Directory -Force -Path $cil | Out-Null
 Get-ChildItem $cil -Filter "gmail_klient_v*.py" -ErrorAction SilentlyContinue | Remove-Item -Force
-Copy-Item (Join-Path $zdroj "gmail_klient_v64.py") (Join-Path $cil "gmail_klient.py") -Force
+Copy-Item (Join-Path $zdroj "gmail_klient_v73.py") (Join-Path $cil "gmail_klient.py") -Force
 Copy-Item (Join-Path $zdroj "gmail_offline.ico") $cil -Force
+Get-ChildItem $zdroj -Filter "gmail_offline_*.ico" -ErrorAction SilentlyContinue | Copy-Item -Destination $cil -Force
 $ikona = Join-Path $cil "gmail_offline.ico"
 $skript = Join-Path $cil "gmail_klient.py"
 
@@ -117,7 +124,7 @@ Write-Host 'Gmail Offline byl odinstalován. Pošta a nastavení zůstaly v %APP
 $klic = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GmailOffline"
 New-Item -Path $klic -Force | Out-Null
 $hodnoty = @{
-    DisplayName = "Gmail Offline"; DisplayVersion = "6.4 (v64)"; Publisher = "Michal Opletal"
+    DisplayName = "Gmail Offline"; DisplayVersion = "7.3 (v73)"; Publisher = "Michal Opletal"
     DisplayIcon = $ikona; InstallLocation = $cil; NoModify = 1; NoRepair = 1
     UninstallString = "powershell.exe -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$odin`""
     InstallDate = (Get-Date -Format "yyyyMMdd")
